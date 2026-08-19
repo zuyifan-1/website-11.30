@@ -1,0 +1,12 @@
+{
+  "name": "yifan-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Dev-only tooling for local live-reload preview. index.html itself has no build dependency.",
+  "scripts": {
+    "dev": "live-server --port=5500 --open=/index.html --ignore=.claude,CLAUDE.md,README.md,package.json,package-lock.json"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}
