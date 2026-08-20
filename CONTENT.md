@@ -10,7 +10,7 @@
 |---|---|---|
 | `images/logo.png` | Hero 区手绘 "YIFAN" logo | 已有真实 logo(从原 base64 提取) |
 | `images/about-photo.jpg` | About 区左侧黑白照片 | **占位图**(Unsplash 建筑照),待换成本人/项目照片 |
-| `images/proj-01-meridian-pavilion.jpg` ~ `proj-06-northfield-studio.jpg` | 只剩光标悬浮特效池(`TRAIL_IMAGES`)在用 | 占位图,不影响 Coverflow(见下方 2026-08-19 改动) |
+| `images/proj-01-map.jpg` ~ `proj-26-axonometric-aerial.jpg` | 光标悬浮特效池(`TRAIL_IMAGES`),不影响 Coverflow | **真实内容**,2026-08-20 从 `D:\Downloads\website\cover image` 批量缩放(最长边 900px)+ 转 JPEG 而来,替换了原来 6 张虚构占位图;当天分两批处理,先是文件夹里最初的 19 张(`proj-01`~`proj-19`),用户后来往同一文件夹又加了 7 张(`proj-20`~`proj-26`:Truman Show 拼贴、混合媒材拼贴、剧院/酒庄渲染图、mapping 图、鸟瞰轴测) |
 | `images/book/page-01.jpg` ~ `page-37.jpg` | Coverflow(书本翻页效果)每页一张 | **真实内容**,2026-08-19 从桌面 `Yifan_Portfolio.pdf`(37 页)渲染而来 |
 
 Works 分类网格(`.works-grid`,PRODUCT / AI EXPERIMENTS / ARCHITECTURE WORKS 六张卡片)目前**没有任何图片**,只是纯灰色色块(`#dbdbd6`)——这是原设计里刻意留的占位样式,不是漏加了图。等你有真实项目图后告诉我,我会补剩余文件(建议命名 `wg-product-02.jpg`、`wg-ai-01.jpg`、`wg-ai-02.jpg`、`wg-arch-01.jpg`、`wg-arch-02.jpg`)并把 CSS 背景图接上。
@@ -53,7 +53,7 @@ Works 分类网格(`.works-grid`,PRODUCT / AI EXPERIMENTS / ARCHITECTURE WORKS �
 - 书脊两侧镜像翻页:右侧页以自己左边缘为轴向右翻开,左侧页以自己右边缘为轴向左翻开,中间那页平铺不转;`PROJ_BREAKPOINTS` 里用 `visibleCount`(桌面 4、平板/手机 3)控制可见范围,范围内的页面**保持 100% 不透明**、只在最后一步淡出到 0,不再用"离中心越远越透明"的连续衰减
 - **2026-08-19 上线后马上收到反馈修的两个问题**:①拖拽刚开始的瞬间会有一次跳变(当前页突然被拽向一侧),原因是把旋转轴移到书脊的水平偏移量原来是常量,`d` 一离开精确的 `0` 就整个跳到位;改成偏移量跟着 `absD`(0→1 的区间)线性爬升就连续了。②之前每页离中心越远越透明,37 页层层叠加导致画面看起来雾蒙蒙的、糊成一片(尤其拖拽过程中最明显);改成"可见范围内的页面完全不透明,只有最后一步做线性淡出"解决,这也是上面 `visibleCount` 替换掉旧版 `oStep`/`oMin` 的原因
 - 拖拽/滚轮/键盘左右/点击开 lightbox 的交互逻辑完全没变(本来就是"左右拖拽切换 relative index"的实现,天然符合"拖拽翻页"的需求),只是现在切换的是 37 页而不是 6 个项目
-- `images/proj-01-meridian-pavilion.jpg` ~ `proj-06-northfield-studio.jpg` 这 6 张占位图还留着,因为光标悬浮特效池 `TRAIL_IMAGES` 是独立数组,还在用同一批文件;只是不再被 Coverflow 引用了
+- 光标悬浮特效池 `TRAIL_IMAGES` 是独立数组,和 Coverflow 完全脱钩;2026-08-20 已把原来 6 张虚构占位图换成 19 张真实作品图(`images/proj-01-map.jpg` ~ `proj-19-zoomin.jpg`),详见上方图片表格
 - **如果以后要换成新版 PDF**:改 `PROJ_PAGE_COUNT`,用同样的方式重新渲染页面图片覆盖 `images/book/` 文件夹(渲染时用的是 Python `pymupdf`,`zoom = 85/72` 约合 85dpi,单页在这个分辨率下约 150-300KB,37 页共约 8MB,如果 PDF 页数或长宽比变了记得同步检查 `PROJ_BREAKPOINTS` 里的宽高比是否还匹配)
 
 ### Works 分类网格(`.works-grid`,6 张卡片标题 + 副标题)—— 全部是占位文案

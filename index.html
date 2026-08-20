@@ -206,8 +206,7 @@
   .about .photo{
     width:100%;
     aspect-ratio:3/4;
-    background:#111 url("images/about-photo.jpg") center/cover no-repeat;
-    filter:grayscale(1) contrast(1.05);
+    background:url("images/about-photo.png") center/cover no-repeat;
   }
 
   .about .col2{
@@ -306,8 +305,10 @@
     z-index:1;
     padding:96px 40px 64px;
     border-top:1px solid var(--hair);
-    --proj-card-w:336px;
-    --proj-card-h:444px;
+    --proj-card-w:420px;
+    --proj-card-h:555px;
+    --proj-leaf-w:210px;
+    --proj-perspective:3750px;
     --proj-snap-ms:620ms;
   }
 
@@ -315,7 +316,7 @@
     display:flex;
     align-items:baseline;
     justify-content:space-between;
-    max-width:1200px;
+    max-width:1500px;
     margin:0 auto 48px;
   }
 
@@ -334,50 +335,121 @@
 
   .proj-stage{
     position:relative;
-    max-width:1200px;
-    height:460px;
+    max-width:1500px;
+    height:575px;
     margin:0 auto;
-    overflow:visible;
+    display:flex;
+    align-items:center;
+    justify-content:center;
     cursor:grab;
     touch-action:pan-y;
     -webkit-user-select:none;
     user-select:none;
-    perspective:var(--proj-perspective, 1600px);
   }
   .proj-stage.dragging{ cursor:grabbing; }
 
-  .proj-inner{
+  /* The visible spread: two static slots (the currently-settled left/right leaves) plus a
+     single .proj-flip overlay that animates on top of one of them while navigating. Unlike
+     the old filmstrip, only ever one pair of leaves exists in the DOM at a time — the rest of
+     PROJ_PAIRS is just data, not cards waiting off-stage. */
+  .proj-spread{
     position:relative;
-    width:100%;
-    height:100%;
-    transform-style:preserve-3d;
-  }
-
-  .proj-card{
-    position:absolute;
-    left:50%;
-    top:50%;
     width:var(--proj-card-w);
     height:var(--proj-card-h);
-    margin-left:calc(var(--proj-card-w) / -2);
-    margin-top:calc(var(--proj-card-h) / -2);
+    display:flex;
+    align-items:stretch;
     border-radius:5px;
     overflow:hidden;
-    background:#e6e6e2;
-    box-shadow:0 24px 50px rgba(0,0,0,.26);
-    backface-visibility:hidden;
-    will-change:transform,opacity;
+    perspective:var(--proj-perspective);
+    /* Shows through on the trailing odd page, whose second leaf doesn't exist — reads as a
+       blank facing page, not a layout gap. */
+    background:#bdb495;
+    /* First two shadow layers are flat, unblurred offset copies of the spread's own rounded
+       rect — they read as a couple of pages of the stack peeking out from under the top
+       sheet (a "book thickness" cue), not a lit/blurred shadow. The last layer is the real
+       ambient drop shadow that lifts the whole stack off the page. */
+    box-shadow:
+      5px 5px 0 0 #efe4c5,
+      10px 10px 0 0 #e0cd9c,
+      0 24px 50px rgba(0,0,0,.26);
   }
-  .proj-inner.snapping .proj-card{
-    transition:transform var(--proj-snap-ms) cubic-bezier(.22,1,.36,1), opacity var(--proj-snap-ms) ease;
+  .proj-slot{
+    position:relative;
+    flex:0 0 var(--proj-leaf-w);
+    width:var(--proj-leaf-w);
+    height:100%;
   }
-  .proj-card img{
+  .proj-slot img{
     width:100%;
     height:100%;
     object-fit:cover;
     display:block;
     pointer-events:none;
     -webkit-user-drag:none;
+  }
+  /* A hard 1px seam down the middle where the two slots meet, standing in for the book's
+     spine/binding crease — only drawn when the current pair actually has two leaves
+     (proj-spread--pair), not on the trailing solo page. Sits below .proj-flip so it's
+     covered while a flip is mid-animation and reappears once the overlay is hidden again. */
+  .proj-spread.proj-spread--pair::before{
+    content:'';
+    position:absolute;
+    top:0;
+    bottom:0;
+    left:50%;
+    width:1px;
+    margin-left:-0.5px;
+    background:rgba(0,0,0,.6);
+    pointer-events:none;
+    z-index:1;
+  }
+  /* The animated leaf: front face shows the page being turned away, back face (pre-rotated
+     180deg) shows the page it reveals — the classic two-sided "flip card" technique, so the
+     single rotating element reads as one physical sheet with content on both sides, not a
+     card that vanishes and reappears. Hidden entirely at rest (no .active class). */
+  .proj-flip{
+    position:absolute;
+    top:0;
+    width:var(--proj-leaf-w);
+    height:100%;
+    transform-style:preserve-3d;
+    z-index:2;
+    pointer-events:none;
+    display:none;
+  }
+  .proj-flip.active{ display:block; }
+  /* Flipping the right leaf (navigating forward): the overlay sits over the right slot,
+     hinged on its own left edge — the spine — so it swings away to the left. */
+  .proj-flip.proj-flip--right{
+    left:50%;
+    transform-origin:0% 50%;
+  }
+  /* Flipping the left leaf (navigating backward): mirrored — sits over the left slot,
+     hinged on its own right edge, swinging away to the right. */
+  .proj-flip.proj-flip--left{
+    left:50%;
+    margin-left:calc(var(--proj-leaf-w) * -1);
+    transform-origin:100% 50%;
+  }
+  .proj-flip.snapping{
+    transition:transform var(--proj-snap-ms) cubic-bezier(.45,0,.2,1);
+  }
+  .proj-flip-face{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    backface-visibility:hidden;
+  }
+  .proj-flip-face img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    pointer-events:none;
+    -webkit-user-drag:none;
+  }
+  .proj-flip-back{
+    transform:rotateY(180deg);
   }
 
   .proj-nav-btn{
@@ -471,7 +543,10 @@
   .proj-lightbox-close:hover{ background:rgba(255,255,255,.12); }
 
   @media (prefers-reduced-motion: reduce){
-    .proj-inner.snapping .proj-card{ transition:transform .25s ease, opacity .25s ease; }
+    /* JS also skips the rotateY flip entirely under reduced motion (see projReducedMotion in
+       the coverflow script) and cross-fades .proj-spread's opacity instead — this just keeps
+       that fade quick. */
+    .proj-spread{ transition:opacity .2s ease; }
     .proj-meta{ transition:opacity .15s ease; }
     .proj-lightbox, .proj-lightbox img{ transition:opacity .15s ease; }
   }
@@ -564,6 +639,10 @@
 
   .wg-image--eastern-vitality{
     background:#fff url('images/pd-ev-cover-wide.png') center/cover no-repeat;
+  }
+
+  .wg-image--n8n-pipeline{
+    background:#fff url('images/pd-n8n-cover.jpg') center/cover no-repeat;
   }
 
   @media (max-width:760px){
@@ -989,11 +1068,18 @@
     </div>
     <div class="proj-stage" id="projStage">
       <button type="button" class="proj-nav-btn proj-nav-prev" id="projPrev" aria-label="上一页">&#8249;</button>
-      <div class="proj-inner" id="projInner"></div>
+      <div class="proj-spread" id="projSpread">
+        <div class="proj-slot proj-slot-left" id="projSlotLeft"><img id="projSlotLeftImg" alt="" draggable="false"></div>
+        <div class="proj-slot proj-slot-right" id="projSlotRight"><img id="projSlotRightImg" alt="" draggable="false"></div>
+        <div class="proj-flip" id="projFlip">
+          <div class="proj-flip-face proj-flip-front"><img id="projFlipFrontImg" alt="" draggable="false"></div>
+          <div class="proj-flip-face proj-flip-back"><img id="projFlipBackImg" alt="" draggable="false"></div>
+        </div>
+      </div>
       <button type="button" class="proj-nav-btn proj-nav-next" id="projNext" aria-label="下一页">&#8250;</button>
     </div>
     <div class="proj-meta" id="projMeta">
-      <div class="proj-meta-index" id="projMetaIndex">01 / 37</div>
+      <div class="proj-meta-index" id="projMetaIndex">01–02 / 37</div>
       <div class="proj-meta-name" id="projMetaName">YIFAN ZU — PORTFOLIO</div>
       <div class="proj-meta-sub" id="projMetaSub">Selected Works · 2022–2025</div>
     </div>
@@ -1020,7 +1106,7 @@
             <div class="wg-caption-title">PRODUCT</div>
             <div class="wg-caption-sub">Brand brand brand, brand</div>
           </div>
-          <div class="wg-image ed" data-type="image-bg"></div>
+          <div class="wg-image wg-image--n8n-pipeline ed" data-type="image-bg"></div>
         </div>
       </div>
     </div>
@@ -1803,14 +1889,74 @@
 
   // ---------------- cursor image trail (whole page) ----------------
   var TRAIL_IMAGES = [
-    'images/proj-01-meridian-pavilion.jpg',
-    'images/proj-02-atlas-workspace.jpg',
-    'images/proj-03-lumen-housing.jpg',
-    'images/proj-04-echo-assistant.jpg',
-    'images/proj-05-canopy-library.jpg',
-    'images/proj-06-northfield-studio.jpg'
+    'images/proj-01-map.jpg',
+    'images/proj-02-render-study.jpg',
+    'images/proj-03-concept-collage.jpg',
+    'images/proj-04-instant-shelter.jpg',
+    'images/proj-05-la-plaza.jpg',
+    'images/proj-06-axonometric.jpg',
+    'images/proj-07-drawing-1.jpg',
+    'images/proj-08-drawing-2.jpg',
+    'images/proj-09-atrium.jpg',
+    'images/proj-10-blue.jpg',
+    'images/proj-11-collage.jpg',
+    'images/proj-12-learning-shadows.jpg',
+    'images/proj-13-perspective-1.jpg',
+    'images/proj-14-perspective-2.jpg',
+    'images/proj-15-perspective-3.jpg',
+    'images/proj-16-perspective-alt.jpg',
+    'images/proj-17-render-a.jpg',
+    'images/proj-18-render-b.jpg',
+    'images/proj-19-zoomin.jpg',
+    'images/proj-20-truman-collage.jpg',
+    'images/proj-21-mixed-collage.jpg',
+    'images/proj-22-theatre.jpg',
+    'images/proj-23-winery-interior.jpg',
+    'images/proj-24-winery-exterior.jpg',
+    'images/proj-25-mapping.jpg',
+    'images/proj-26-axonometric-aerial.jpg'
   ];
-  var trailIdx = 0;
+  // average RGB of each TRAIL_IMAGES entry (same index order), used by pickNextTrailIndex()
+  // to keep color-similar images from popping up back to back. Recompute (avg of a
+  // downscaled thumbnail) and append here whenever a new image is added to TRAIL_IMAGES.
+  var TRAIL_COLORS = [
+    [75,48,47],[38,30,30],[170,157,133],[162,144,130],[216,214,213],
+    [118,145,145],[165,148,147],[179,173,181],[178,168,149],[122,125,139],
+    [123,114,107],[140,104,66],[162,137,120],[158,138,113],[146,116,95],
+    [210,180,160],[166,158,141],[176,162,134],[216,214,213],[101,92,91],
+    [144,112,90],[146,156,168],[160,154,143],[190,187,172],[200,220,218],
+    [187,193,181]
+  ];
+  var TRAIL_COLOR_MIN_DIST = 70; // below this "redmean" distance, two colors read as too similar to sit next to each other
+  function trailColorDist(c1, c2){
+    var rmean = (c1[0] + c2[0]) / 2;
+    var r = c1[0] - c2[0], g = c1[1] - c2[1], b = c1[2] - c2[2];
+    return Math.sqrt((2 + rmean / 256) * r * r + 4 * g * g + (2 + (255 - rmean) / 256) * b * b);
+  }
+  var trailShuffleQueue = [];
+  var trailRecentColor = null;
+  function trailRefillQueue(){
+    trailShuffleQueue = TRAIL_IMAGES.map(function(_, i){ return i; });
+    for(var i = trailShuffleQueue.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = trailShuffleQueue[i]; trailShuffleQueue[i] = trailShuffleQueue[j]; trailShuffleQueue[j] = tmp;
+    }
+  }
+  function pickNextTrailIndex(){
+    if(trailShuffleQueue.length === 0) trailRefillQueue();
+    var chosenPos = 0;
+    if(trailRecentColor){
+      for(var i = 0; i < trailShuffleQueue.length; i++){
+        if(trailColorDist(trailRecentColor, TRAIL_COLORS[trailShuffleQueue[i]]) >= TRAIL_COLOR_MIN_DIST){
+          chosenPos = i;
+          break;
+        }
+      }
+    }
+    var idx = trailShuffleQueue.splice(chosenPos, 1)[0];
+    trailRecentColor = TRAIL_COLORS[idx];
+    return idx;
+  }
   var lastSpawn = 0;
   var lastSpawnX = null, lastSpawnY = null;
   var SPAWN_MIN_DIST = 60;   // px moved before next image appears
@@ -1843,8 +1989,7 @@
     el.style.left = (x - 86 + window.scrollX) + 'px';
     el.style.top = (y - 106 + window.scrollY) + 'px';
     var img = document.createElement('img');
-    img.src = TRAIL_IMAGES[trailIdx % TRAIL_IMAGES.length];
-    trailIdx++;
+    img.src = TRAIL_IMAGES[pickNextTrailIndex()];
     el.appendChild(img);
     document.body.appendChild(el);
     requestAnimationFrame(function(){ el.classList.add('show'); });
@@ -1890,7 +2035,7 @@
     if(activeIsEditing) return;
     var key = e.key.toLowerCase();
     if((e.ctrlKey || e.metaKey) && key === 'z' && !e.shiftKey){
-      e.preventDefault();这个最上方要在每个page
+      e.preventDefault();
       undo();
     } else if((e.ctrlKey || e.metaKey) && ((key === 'z' && e.shiftKey) || key === 'y')){
       e.preventDefault();
@@ -1898,10 +2043,14 @@
     }
   });
 
-  // ---------------- project coverflow (book-page fan) ----------------
-  // Each card is one spread of images/book/page-NN.jpg, rendered from Yifan_Portfolio.pdf.
-  // To swap in a new PDF: re-render pages into images/book/ and update PROJ_PAGE_COUNT.
+  // ---------------- project coverflow (book-style single-leaf page flip) ----------------
+  // images/book/page-NN.jpg, rendered from Yifan_Portfolio.pdf, one PDF page per file — and
+  // each PDF page is itself already laid out as a full spread (e.g. page-01.jpg = cover +
+  // contents side by side). PROJ_PAIRS groups two of *those* files together so the reader
+  // always sees two spreads side by side (four page-halves at once), like an open book. To
+  // swap in a new PDF: re-render pages into images/book/ and update PROJ_PAGE_COUNT.
   var PROJ_PAGE_COUNT = 37;
+  var PROJ_PAIR_SIZE = 2;
   var PROJ_ITEMS = [];
   for(var pi = 1; pi <= PROJ_PAGE_COUNT; pi++){
     PROJ_ITEMS.push({
@@ -1910,28 +2059,39 @@
       img: 'images/book/page-' + ('0' + pi).slice(-2) + '.jpg'
     });
   }
-  var PROJ_COUNT = PROJ_ITEMS.length;
+  var PROJ_PAIRS = [];
+  for(var gi = 0; gi < PROJ_ITEMS.length; gi += PROJ_PAIR_SIZE){
+    PROJ_PAIRS.push({ leaves: PROJ_ITEMS.slice(gi, gi + PROJ_PAIR_SIZE), startPage: gi + 1 });
+  }
+  var PROJ_COUNT = PROJ_PAIRS.length;
   var PROJ_CLICK_THRESHOLD = 7;   // px of movement below which a release counts as a click, not a drag
-  var PROJ_COAST_MS = 130;        // how much flick velocity gets projected forward before choosing the snap target
-  var PROJ_WHEEL_COOLDOWN = 620;  // ms; one wheel gesture = one project change
+  var PROJ_WHEEL_COOLDOWN = 620;  // ms; one wheel gesture = one page turn
   var PROJ_META_FADE_MS = 150;    // ms the meta text fades out before swapping to the new project's copy
+  var PROJ_FLIP_COMMIT_RATIO = 0.5; // drag must turn the leaf past this fraction of 180deg to commit on release
+  var PROJ_FLIP_FLICK_VEL = 0.5;    // px/ms; a fast flick past this speed commits regardless of distance
 
   function projClamp(list, w){
     for(var i=0;i<list.length;i++){ if(w <= list[i].max) return list[i]; }
     return list[list.length-1];
   }
-  // Card ratio matches the PDF spread (1190.55 x 841.89pt, i.e. sqrt(2) landscape) so
-  // object-fit:cover never crops a page. Pages stay fully opaque (real paper isn't
-  // see-through) up to visibleCount steps from center, then fade out over the last
-  // 1 step so cards don't pop abruptly as they enter/exit the visible range.
+  // Leaf ratio matches the PDF spread (1190.55 x 841.89pt, i.e. sqrt(2) landscape) so
+  // object-fit:cover never crops a page; leafW is cardW/2. dragUnit is the px of pointer
+  // travel that equals a full 180deg turn — see the drag handlers below.
   var PROJ_BREAKPOINTS = [
-    { max:640,  cardW:300, cardH:212, stageH:280, angleStep:7, scaleStep:0.02, scaleMin:0.90, visibleCount:4, dragUnit:90,  perspective:3400 },
-    { max:1024, cardW:420, cardH:297, stageH:360, angleStep:7, scaleStep:0.02, scaleMin:0.90, visibleCount:5, dragUnit:130, perspective:4500 },
-    { max:Infinity, cardW:560, cardH:396, stageH:440, angleStep:8, scaleStep:0.018, scaleMin:0.92, visibleCount:5, dragUnit:170, perspective:5500 }
+    { max:640,  cardW:478, cardH:165, stageH:225, dragUnit:275, perspective:1750 },
+    { max:1024, cardW:950, cardH:330, stageH:425, dragUnit:525, perspective:3500 },
+    { max:Infinity, cardW:1470, cardH:513, stageH:600, dragUnit:800, perspective:5250 }
   ];
 
   var projStage = document.getElementById('projStage');
-  var projInner = document.getElementById('projInner');
+  var projSpread = document.getElementById('projSpread');
+  var projSlotLeft = document.getElementById('projSlotLeft');
+  var projSlotRight = document.getElementById('projSlotRight');
+  var projSlotLeftImg = document.getElementById('projSlotLeftImg');
+  var projSlotRightImg = document.getElementById('projSlotRightImg');
+  var projFlipEl = document.getElementById('projFlip');
+  var projFlipFrontImg = document.getElementById('projFlipFrontImg');
+  var projFlipBackImg = document.getElementById('projFlipBackImg');
   var projPrev = document.getElementById('projPrev');
   var projNext = document.getElementById('projNext');
   var projMeta = document.getElementById('projMeta');
@@ -1942,139 +2102,62 @@
   var projLightboxImg = document.getElementById('projLightboxImg');
   var projLightboxClose = document.getElementById('projLightboxClose');
 
-  var projCardEls = [];
   var projParams = projClamp(PROJ_BREAKPOINTS, window.innerWidth);
   var projReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var projActive = 0;        // current logical position, fractional while dragging
+  var projPairIndex = 0;     // the currently-settled pair — the only index that persists between gestures
   var projUIIndex = -1;      // index currently shown in the meta panel
+  var projFlipBusy = false;  // a flip (or the reduced-motion crossfade fallback) is animating/committing
+  var projFlipDir = 0;       // 0 idle, +1 = right leaf turning forward, -1 = left leaf turning backward
+  var projFlipTargetIndex = -1;
+  var projFlipAngle = 0;     // 0..180, unsigned magnitude of the live/animating turn
+  var projFlipTimer = null;
+
   var projDragging = false;
   var projPointerId = null;
   var projHover = false;
-  var projActiveCardHover = false;
-  var projMoved = 0;
-  var projStartX = 0, projStartActive = 0;
+  var projDragMoved = 0;
+  var projDragStartX = 0;
+  var projDragActiveDir = 0; // direction of the flip currently being tracked by this drag, 0 if none yet
   var projVelX = 0, projVelT = 0, projVelLastX = 0;
-  var projClickTargetIdx = -1;
+  var projClickSlot = null;  // 'left' | 'right' | null — which slot was under the pointer at press time
   var projWheelLocked = false;
   var projMetaTimer = null;
-  var projUpdateQueued = false;
 
   function projMod(n, m){ return ((n % m) + m) % m; }
 
-  function projDist(i, active, count){
-    return projMod(i - active + count / 2, count) - count / 2;
+  function projSnapMs(){
+    return parseFloat(getComputedStyle(projStage.closest('.proj-coverflow')).getPropertyValue('--proj-snap-ms')) || 620;
   }
 
-  function projCardStyle(d){
-    var p = projParams;
-    var absD = Math.min(Math.abs(d), PROJ_COUNT / 2);
-    var sign = d < 0 ? -1 : (d > 0 ? 1 : 0);
-    var rotY, scale, opacity, hingeT;
-    if(projReducedMotion){
-      rotY = 0;
-      scale = absD < 0.5 ? 1 : 0.92;
-      opacity = Math.max(0, 1 - absD * 0.45);
-      hingeT = 0;
+  // Fills the two static slots directly from a pair — used at init and whenever a flip
+  // (or the reduced-motion crossfade) finishes settling on a new pair.
+  function projSetSlots(pair){
+    projSlotLeftImg.src = pair.leaves[0].img;
+    projSlotLeftImg.alt = pair.leaves[0].name;
+    if(pair.leaves[1]){
+      projSlotRightImg.src = pair.leaves[1].img;
+      projSlotRightImg.alt = pair.leaves[1].name;
+      projSlotRight.style.visibility = '';
     } else {
-      // A real open book, not a flat fan or a stack: every page hinges on the shared
-      // spine down the middle of the stage and rotates away from the viewer in true 3D
-      // (rotateY inside a perspective container), which is what gives each page the
-      // keystone/trapezoid distortion of a page seen edge-on — plain 2D rotate() can't
-      // produce that. Right-side pages hinge on their own left edge, left-side pages on
-      // their own right edge (transform-origin set per-card in projUpdateTransforms),
-      // both edges landing on the spine once shifted there by translateX.
-      rotY = -sign * absD * p.angleStep;
-      scale = Math.max(p.scaleMin, 1 - absD * p.scaleStep);
-      // hingeT ramps 0→1 over the first step (absD 0→1) instead of snapping straight to
-      // "fully shifted to the spine" the instant a card stops being the exact center one.
-      // Without this ramp, translateX below jumps by a whole cardW/2 the moment sign
-      // flips from 0 to ±1 mid-drag — the page that's about to become active visibly
-      // pops sideways instead of easing out from dead-center, which is what made
-      // dragging feel broken/washed-out (this + the opacity floor below compounded it).
-      hingeT = Math.min(absD, 1);
-      // Pages are real paper, not tracing paper: full opacity out to visibleCount steps
-      // from center, then a 1-step fade so cards don't hard-cut as they leave view.
-      opacity = absD <= p.visibleCount - 1 ? 1 : Math.max(0, 1 - (absD - (p.visibleCount - 1)));
+      projSlotRightImg.removeAttribute('src');
+      projSlotRight.style.visibility = 'hidden';
     }
-    return { sign:sign, rotY:rotY, scale:scale, opacity:opacity, hingeT:hingeT, z:Math.round(1000 - absD * 10), absD:absD };
-  }
-
-  function projRenderCards(){
-    projInner.innerHTML = '';
-    projCardEls = PROJ_ITEMS.map(function(item, i){
-      var card = document.createElement('div');
-      card.className = 'proj-card';
-      card.dataset.idx = String(i);
-      var img = document.createElement('img');
-      img.src = item.img;
-      img.alt = item.name;
-      img.draggable = false;
-      card.appendChild(img);
-      function handleCardHover(e){
-        if(editMode || projDragging) return;
-        // While a snap transition is running, cards sweep across the stage under a
-        // stationary cursor and re-trigger pointerenter on whichever card passes beneath
-        // it — without this guard that cascades into a rapid-fire chain of navigations.
-        if(projInner.classList.contains('snapping')) return;
-        var d = projDist(i, projActive, PROJ_COUNT);
-        if(Math.abs(d) < 0.5){
-          projActiveCardHover = true;
-          return;
-        }
-        // Only the immediate left/right neighbor can take over — hovering a farther
-        // card must not skip straight past intervening pages.
-        if(Math.abs(d) > 1.5) return;
-        // Only the center of the card triggers the turn, not its whole area.
-        var rect = card.getBoundingClientRect();
-        var cx = rect.left + rect.width / 2;
-        var cy = rect.top + rect.height / 2;
-        var zoneHalfW = rect.width * 0.25;
-        var zoneHalfH = rect.height * 0.25;
-        if(Math.abs(e.clientX - cx) <= zoneHalfW && Math.abs(e.clientY - cy) <= zoneHalfH){
-          projNavBy(d > 0 ? 1 : -1);
-        }
-      }
-      card.addEventListener('pointerenter', handleCardHover);
-      card.addEventListener('pointermove', handleCardHover);
-      card.addEventListener('pointerleave', function(){ projActiveCardHover = false; });
-      projInner.appendChild(card);
-      return card;
-    });
-  }
-
-  function projUpdateTransforms(){
-    var nearest = projMod(Math.round(projActive), PROJ_COUNT);
-    for(var i=0;i<PROJ_COUNT;i++){
-      var d = projDist(i, projActive, PROJ_COUNT);
-      var s = projCardStyle(d);
-      var hoverBoost = (s.absD < 0.5 && projActiveCardHover && !projDragging) ? 0.02 : 0;
-      var card = projCardEls[i];
-      var hingeX = projReducedMotion ? 0 : (projParams.cardW / 2) * s.hingeT;
-      card.style.transformOrigin = s.sign < 0 ? '100% 50%' : (s.sign > 0 ? '0% 50%' : '50% 50%');
-      var tx = s.sign * hingeX;
-      card.style.transform = 'translateX(' + tx.toFixed(1) + 'px) rotateY(' + s.rotY.toFixed(2) + 'deg) scale(' + (s.scale + hoverBoost).toFixed(4) + ')';
-      card.style.opacity = s.opacity.toFixed(3);
-      card.style.zIndex = s.z;
-    }
-    if(nearest !== projUIIndex) projSetActiveUI(nearest);
-  }
-
-  function projQueueUpdate(){
-    if(projUpdateQueued) return;
-    projUpdateQueued = true;
-    requestAnimationFrame(function(){ projUpdateQueued = false; projUpdateTransforms(); });
+    projSpread.classList.toggle('proj-spread--pair', !!pair.leaves[1]);
   }
 
   function projSetActiveUI(idx){
     projUIIndex = idx;
-    var item = PROJ_ITEMS[idx];
+    var pair = PROJ_PAIRS[idx];
+    var first = pair.startPage;
+    var last = first + pair.leaves.length - 1;
+    var pageLabel = last > first ? (('0' + first).slice(-2) + '–' + ('0' + last).slice(-2)) : ('0' + first).slice(-2);
     clearTimeout(projMetaTimer);
     projMeta.classList.add('is-out');
     projMetaTimer = setTimeout(function(){
-      projMetaIndex.textContent = ('0' + (idx + 1)).slice(-2) + ' / ' + ('0' + PROJ_COUNT).slice(-2);
-      projMetaName.textContent = item.name;
-      projMetaSub.textContent = item.cat;
+      projMetaIndex.textContent = pageLabel + ' / ' + ('0' + PROJ_PAGE_COUNT).slice(-2);
+      projMetaName.textContent = pair.leaves[0].name;
+      projMetaSub.textContent = pair.leaves[0].cat;
       projMeta.classList.remove('is-out');
     }, PROJ_META_FADE_MS);
   }
@@ -2086,62 +2169,162 @@
     if(coverflow){
       coverflow.style.setProperty('--proj-card-w', projParams.cardW + 'px');
       coverflow.style.setProperty('--proj-card-h', projParams.cardH + 'px');
+      coverflow.style.setProperty('--proj-leaf-w', (projParams.cardW / 2) + 'px');
+      coverflow.style.setProperty('--proj-perspective', projParams.perspective + 'px');
     }
-    projStage.style.setProperty('--proj-perspective', projParams.perspective + 'px');
-    projUpdateTransforms();
   }
 
-  function projFinishSnap(){
-    projInner.classList.remove('snapping');
+  // Sets the live rotation angle on the flip overlay. angle is always 0..180 (unsigned);
+  // the sign that actually gets applied depends on which side is turning — see the CSS
+  // .proj-flip--right/--left transform-origin, which is what makes the two directions
+  // mirror each other around the spine rather than both spinning the same way.
+  function projSetFlipAngle(angle){
+    projFlipAngle = angle;
+    var signed = projFlipDir > 0 ? -angle : angle;
+    projFlipEl.style.transform = 'rotateY(' + signed.toFixed(2) + 'deg)';
   }
 
-  function projCancelSnap(){
-    clearTimeout(projSnapTimer);
-    projFinishSnap();
-  }
-  var projSnapTimer = null;
-
-  function projGoTo(idx, animate){
-    idx = projMod(Math.round(idx), PROJ_COUNT);
-    if(animate){
-      projInner.classList.add('snapping');
-      clearTimeout(projSnapTimer);
-      var ms = parseFloat(getComputedStyle(projStage.closest('.proj-coverflow')).getPropertyValue('--proj-snap-ms')) || 620;
-      projSnapTimer = setTimeout(projFinishSnap, ms + 40);
+  // Undoes whatever projArmFlip's *previous* call optimistically swapped into a slot, using
+  // the current (soon-to-be-replaced) projFlipDir to know which side that was. Needed when a
+  // live drag reverses direction mid-gesture — arming the new side must not leave the old
+  // side's speculative swap stranded, or a canceled/reversed drag settles back on the
+  // original pair with one slot silently showing the wrong page (see the dated note in
+  // CLAUDE.md about this exact bug).
+  function projRevertOptimisticSlot(){
+    if(projFlipDir === 0) return;
+    var cur = PROJ_PAIRS[projPairIndex];
+    if(projFlipDir > 0){
+      if(cur.leaves[1]){ projSlotRightImg.src = cur.leaves[1].img; projSlotRight.style.visibility = ''; }
+      else { projSlotRightImg.removeAttribute('src'); projSlotRight.style.visibility = 'hidden'; }
+    } else {
+      projSlotLeftImg.src = cur.leaves[0].img;
     }
-    projActive = idx;
-    projUpdateTransforms();
   }
 
+  // Arms the flip overlay for a turn from the current pair toward targetIndex in direction
+  // dir (+1 = flipping the right leaf forward, -1 = flipping the left leaf backward), and
+  // optimistically reveals whichever underlying slot the turning leaf immediately uncovers.
+  // The *other* slot (the one the turning leaf will end up covering) isn't touched here —
+  // it only gets swapped once the turn actually commits, in projSettleFlip — otherwise a
+  // reverted drag would have already leaked the next pair's content before snapping back.
+  function projArmFlip(targetIndex, dir){
+    projRevertOptimisticSlot();
+    var current = PROJ_PAIRS[projPairIndex];
+    var target = PROJ_PAIRS[targetIndex];
+    projFlipDir = dir;
+    projFlipTargetIndex = targetIndex;
+    projFlipEl.classList.remove('snapping');
+    projFlipEl.classList.toggle('proj-flip--right', dir > 0);
+    projFlipEl.classList.toggle('proj-flip--left', dir < 0);
+    if(dir > 0){
+      projFlipFrontImg.src = current.leaves[1].img;
+      projFlipBackImg.src = target.leaves[0].img;
+      if(target.leaves[1]){ projSlotRightImg.src = target.leaves[1].img; projSlotRight.style.visibility = ''; }
+      else { projSlotRightImg.removeAttribute('src'); projSlotRight.style.visibility = 'hidden'; }
+    } else {
+      projFlipFrontImg.src = current.leaves[0].img;
+      projFlipBackImg.src = target.leaves[1] ? target.leaves[1].img : '';
+      projSlotLeftImg.src = target.leaves[0].img;
+    }
+    projFlipEl.classList.add('active');
+    projSetFlipAngle(0);
+  }
+
+  // Animates the armed flip to completion (commit) or back to flat (cancel), then settles
+  // state once the transition ends. commit swaps in the pair the overlay's back face was
+  // already showing (see projArmFlip) — the settled slots end up pixel-identical to where
+  // the overlay just was, so hiding the overlay at that instant is invisible.
+  function projSettleFlip(commit){
+    projFlipEl.classList.add('snapping');
+    var dir = projFlipDir;
+    var targetIndex = projFlipTargetIndex;
+    requestAnimationFrame(function(){ projSetFlipAngle(commit ? 180 : 0); });
+    clearTimeout(projFlipTimer);
+    projFlipTimer = setTimeout(function(){
+      projFlipEl.classList.remove('active', 'snapping');
+      if(commit){
+        projPairIndex = targetIndex;
+        var pair = PROJ_PAIRS[projPairIndex];
+        if(dir > 0){ projSlotLeftImg.src = pair.leaves[0].img; }
+        else if(pair.leaves[1]){ projSlotRightImg.src = pair.leaves[1].img; projSlotRight.style.visibility = ''; }
+        else { projSlotRightImg.removeAttribute('src'); projSlotRight.style.visibility = 'hidden'; }
+        projSpread.classList.toggle('proj-spread--pair', !!pair.leaves[1]);
+        projSetActiveUI(projPairIndex);
+      } else {
+        // Revert whichever slot projArmFlip optimistically changed, back to the settled pair.
+        var cur = PROJ_PAIRS[projPairIndex];
+        if(dir > 0){
+          if(cur.leaves[1]){ projSlotRightImg.src = cur.leaves[1].img; projSlotRight.style.visibility = ''; }
+          else { projSlotRightImg.removeAttribute('src'); projSlotRight.style.visibility = 'hidden'; }
+        } else {
+          projSlotLeftImg.src = cur.leaves[0].img;
+        }
+      }
+      projFlipBusy = false;
+      projFlipDir = 0;
+    }, projSnapMs() + 40);
+  }
+
+  // Instant crossfade fallback for the two cases a literal single-leaf flip can't represent:
+  // prefers-reduced-motion (no rotation at all), and turning away from the trailing solo
+  // page in the forward direction (there's no right leaf on that pair to turn).
+  function projCrossfadeTo(targetIndex){
+    projFlipBusy = true;
+    projSpread.style.transition = 'opacity .28s ease';
+    projSpread.style.opacity = '0';
+    clearTimeout(projFlipTimer);
+    projFlipTimer = setTimeout(function(){
+      projPairIndex = targetIndex;
+      projSetSlots(PROJ_PAIRS[projPairIndex]);
+      projSetActiveUI(projPairIndex);
+      projSpread.style.opacity = '1';
+      projFlipTimer = setTimeout(function(){ projSpread.style.transition = ''; projFlipBusy = false; }, 300);
+    }, 300);
+  }
+
+  // Single entry point for a *discrete* page turn (arrow click, wheel notch, keyboard) —
+  // always turns by exactly one pair and always commits; drag has its own path below since
+  // it needs to track a live angle and can cancel.
   function projNavBy(delta){
-    projGoTo(Math.round(projActive) + delta, true);
+    if(projFlipBusy) return;
+    var dir = delta > 0 ? 1 : -1;
+    var targetIndex = projMod(projPairIndex + delta, PROJ_COUNT);
+    var current = PROJ_PAIRS[projPairIndex];
+    if(projReducedMotion || (dir > 0 && !current.leaves[1])){
+      projCrossfadeTo(targetIndex);
+      return;
+    }
+    projFlipBusy = true;
+    projArmFlip(targetIndex, dir);
+    projSettleFlip(true);
   }
 
   // ---- drag (mouse + touch, unified via Pointer Events) ----
+  // Dragging tracks the flip live: pointer travel maps directly to rotation angle (0 at the
+  // press point, 180deg after dragUnit px), so the leaf visibly follows the finger/cursor
+  // instead of only reacting once the gesture ends. Dragging right turns the right leaf
+  // forward; dragging left turns the left leaf backward — same convention as the old
+  // filmstrip's "drag right = next".
   projStage.addEventListener('pointerdown', function(e){
-    if(editMode) return;
+    if(editMode || projFlipBusy) return;
     if(e.target.closest('.proj-nav-btn')) return;
-    projCancelSnap();
     projDragging = true;
     projPointerId = e.pointerId;
-    projStartX = e.clientX;
-    projStartActive = projActive;
-    projMoved = 0;
+    projDragStartX = e.clientX;
+    projDragMoved = 0;
+    projDragActiveDir = 0;
     projVelX = 0;
     projVelT = performance.now();
     projVelLastX = e.clientX;
-    var cardEl = e.target.closest('.proj-card');
-    projClickTargetIdx = cardEl ? parseInt(cardEl.dataset.idx, 10) : -1;
+    projClickSlot = e.target.closest('.proj-slot-left') ? 'left' : (e.target.closest('.proj-slot-right') ? 'right' : null);
     projStage.classList.add('dragging');
     projStage.setPointerCapture(e.pointerId);
   });
 
   projStage.addEventListener('pointermove', function(e){
     if(!projDragging || e.pointerId !== projPointerId) return;
-    var dx = e.clientX - projStartX;
-    projMoved = Math.max(projMoved, Math.abs(dx));
-    var unit = projParams.dragUnit;
-    projActive = projStartActive + dx / unit;
+    var dx = e.clientX - projDragStartX;
+    projDragMoved = Math.max(projDragMoved, Math.abs(dx));
 
     var now = performance.now();
     var dt = now - projVelT;
@@ -2150,7 +2333,24 @@
       projVelT = now;
       projVelLastX = e.clientX;
     }
-    projQueueUpdate();
+
+    if(projReducedMotion) return; // no live tilt for reduced-motion users — resolved on release
+    var dir = dx > 0 ? 1 : (dx < 0 ? -1 : 0);
+    if(dir === 0) return;
+    if(dir !== projDragActiveDir){
+      // Direction changed mid-drag (or this is the first move past 0px): (re)arm the flip
+      // for the new direction. If the pair has no leaf on that side to turn (the trailing
+      // solo page, dragged forward), just don't track a flip at all for this direction —
+      // projEndDrag falls back to a crossfade if the drag still resolves as "advance".
+      var current = PROJ_PAIRS[projPairIndex];
+      if(dir > 0 && !current.leaves[1]){ projDragActiveDir = dir; return; }
+      var targetIndex = projMod(projPairIndex + dir, PROJ_COUNT);
+      projArmFlip(targetIndex, dir);
+      projDragActiveDir = dir;
+    }
+    if(projFlipDir === 0) return; // armed as a no-op above (solo-page edge case)
+    var progress = Math.min(1, Math.abs(dx) / projParams.dragUnit);
+    projSetFlipAngle(progress * 180);
   });
 
   function projEndDrag(e){
@@ -2159,31 +2359,40 @@
     projStage.classList.remove('dragging');
     try{ projStage.releasePointerCapture(projPointerId); }catch(err){}
 
-    if(projMoved <= PROJ_CLICK_THRESHOLD){
-      projActive = projStartActive;
-      projUpdateTransforms();
-      if(projClickTargetIdx >= 0) projHandleCardClick(projClickTargetIdx);
+    if(projDragMoved <= PROJ_CLICK_THRESHOLD){
+      if(projFlipDir !== 0){ projFlipBusy = true; projSettleFlip(false); }
+      if(projClickSlot) projHandleSlotClick(projClickSlot);
       return;
     }
 
-    var unit = projParams.dragUnit;
-    var velIndexPerMs = projVelX / unit;
-    var projected = projActive + velIndexPerMs * PROJ_COAST_MS;
-    projGoTo(Math.round(projected), true);
+    if(projFlipDir === 0){
+      // Moved past the click threshold but never armed a flip — either reduced-motion (no
+      // live tracking) or the no-leaf-to-turn edge case. Resolve straight from drag distance.
+      var dir = projDragActiveDir;
+      if(dir === 0) return;
+      var moved = (projDragMoved / projParams.dragUnit > PROJ_FLIP_COMMIT_RATIO) || Math.abs(projVelX) > PROJ_FLIP_FLICK_VEL;
+      if(!moved) return;
+      var targetIndex = projMod(projPairIndex + dir, PROJ_COUNT);
+      projFlipBusy = true;
+      projCrossfadeTo(targetIndex);
+      return;
+    }
+
+    var commit = (projFlipAngle / 180) > PROJ_FLIP_COMMIT_RATIO || Math.abs(projVelX) > PROJ_FLIP_FLICK_VEL;
+    projFlipBusy = true;
+    projSettleFlip(commit);
   }
   projStage.addEventListener('pointerup', projEndDrag);
   projStage.addEventListener('pointercancel', projEndDrag);
   projStage.addEventListener('pointerleave', function(e){ if(projDragging) projEndDrag(e); });
 
-  function projHandleCardClick(idx){
-    if(idx === projUIIndex){
-      projOpenLightbox(PROJ_ITEMS[idx]);
-    } else {
-      projGoTo(idx, true);
-    }
+  function projHandleSlotClick(slot){
+    var pair = PROJ_PAIRS[projPairIndex];
+    var item = slot === 'left' ? pair.leaves[0] : pair.leaves[1];
+    if(item) projOpenLightbox(item);
   }
 
-  // ---- wheel: one gesture = one project, without hijacking normal page scroll ----
+  // ---- wheel: one gesture = one page turn, without hijacking normal page scroll ----
   projStage.addEventListener('wheel', function(e){
     if(editMode) return;
     if(Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical gesture: let the page scroll normally
@@ -2255,7 +2464,7 @@
 
   if(window.matchMedia){
     var projMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var projOnMotionChange = function(ev){ projReducedMotion = ev.matches; projUpdateTransforms(); };
+    var projOnMotionChange = function(ev){ projReducedMotion = ev.matches; };
     if(projMotionQuery.addEventListener) projMotionQuery.addEventListener('change', projOnMotionChange);
   }
 
@@ -2265,7 +2474,7 @@
     projResizeTimer = setTimeout(projApplyResponsive, 120);
   });
 
-  projRenderCards();
+  projSetSlots(PROJ_PAIRS[0]);
   projUIIndex = 0; // matches the static meta markup already in the HTML, so init doesn't trigger a fade
   projApplyResponsive();
 
