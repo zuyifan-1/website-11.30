@@ -60,4 +60,26 @@ Works 分类网格(`.works-grid`,PRODUCT / AI EXPERIMENTS / ARCHITECTURE WORKS �
 
 PRODUCT / AI EXPERIMENTS / ARCHITECTURE WORKS 三个类目下,每张卡片标题都直接复用了类目名(如 "PRODUCT"),副标题统一是占位字符串 "Brand brand brand, brand"。
 
-**状态:PRODUCT 第一张卡片已填真实内容**——"EASTERN VITALITY"(Baduanjin 实时动作追踪训练平台)。点击卡片**不再跳出站外**,而是在站内打开一个 Medium 文章排版风格的项目详情页(`#pd-eastern-vitality`,单栏长文,标题/简介/正文分段配图,内容整理自作者本人的 [Medium 文章](https://medium.com/@zg2527/a-digital-platform-for-traditional-chinese-health-practices-7b9e6e526d34)),详情页末尾有一个 "View Live Demo" 按钮外链到 Render 部署 (`https://eastern-vitality-1.onrender.com`)。详情页实现见 index.html 里的 `.project-detail` / `#pd-eastern-vitality`,以及 JS 里的 `pdOpen`/`pdCloseAll`(支持 Back 按钮、Esc 键关闭,编辑模式下点击卡片不会弹出详情页)。**如果以后要加第二个项目详情页**,复制一份 `#pd-eastern-vitality` 的结构改 id、改内容,再给对应卡片加 `data-project="新id"` 即可,`pdOpen`/`pdCloseAll` 逻辑是通用的不用改。其余 5 张卡片**待填写**,每张需要:真实项目名(标题)+ 一行简短描述(副标题)。
+**状态:PRODUCT 两张卡片均已填真实内容,ARCHITECTURE 第二张也已填真实内容。**
+
+- 第一张——"EASTERN VITALITY"(Baduanjin 实时动作追踪训练平台)。点击卡片**不再跳出站外**,而是在站内打开一个 Medium 文章排版风格的项目详情页(`#pd-eastern-vitality`,单栏长文,标题/简介/正文分段配图,内容整理自作者本人的 [Medium 文章](https://medium.com/@zg2527/a-digital-platform-for-traditional-chinese-health-practices-7b9e6e526d34)),详情页末尾有一个 "View Live Demo" 按钮外链到 Render 部署 (`https://eastern-vitality-1.onrender.com`)。
+- 第二张——"AI DAILY NEWS AUTOMATION"(2026-08-22 新增,`#pd-n8n-pipeline`)。一个 n8n workflow:RSS 采集 140+ 条全球新闻,经时效/去重过滤 + LLM 结构化编辑判断(`category`/`impactScore`/`confidence`/`isMajorNews`/`newsType` 等字段)+ 确定性选题规则筛出当天 Top 3,再由 LLM 生成英文 image prompt、本地 Forge/SDXL 出图、程序精确渲染中文标题摘要合成最终视觉日报。详情页内容整理自用户提供的中文项目复盘文档,翻译改写成英文,素材来自 `D:\Downloads\website\n8n`(9 张 n8n workflow/JSON 截图 + 4 张 `daily-news*.jpg` 成品日报)。**没有外链 demo/GitHub**,所以这版详情页末尾没有 `.pd-cta` 按钮区块,直接以 Key Takeaways 收尾。
+- ARCHITECTURE 第二张——"INSTANT SHELTER"(2026-08-22 新增,`#pd-instant-shelter`)。Columbia GSAPP 2025 Spring Studio 个人作业(instructor: Maria Rius Ruiz):一套围绕帝国大厦部署的可移动模块化气球应急基础设施,能针对火灾/空气污染/极端高温/大规模伤亡等城市突发事件"抵达—运作—转化—消失"。内容直接采用用户提供的英文项目文案(未改写),按 h2 分节(Research / From One Disaster to a General System / Site / A Fleet of Modular Airborne Units / Operation Cycle / Conclusion)。素材来自 `D:\Downloads\website\damage control-...\damage control` 文件夹里的 7 个文件(`1.pdf`/`2.png`/`3.jpg`/`4.png`/`5.png`/`6.jpg`/`7.pdf`),**按图片实际内容而非文件序号**匹配进各小节(该文件夹里数字命名只是原始导出顺序,不完全对应叙述顺序——比如 `3.jpg` 实际是 Chernobyl 数据图、`5.png` 实际是模块透视图,不是文件名序号暗示的位置);同目录下的 `damage control.pdf`(2 页)是这个项目的官方摘要跨页,提供了真实的 studio/location/instructor 元数据,用在了详情页的 byline 里。**没有外链 demo/GitHub**,详情页末尾没有 `.pd-cta` 区块。新增了 `.pd-gallery--duo` CSS(`.pd-gallery` 的 2 栏变体,响应式行为和原版一致:桌面 2 栏 → ≤1024px 仍 2 栏 → ≤760px 横向滚动单行)用于三处并排图。
+
+**如果以后要加新的项目详情页**,复制一份 `#pd-eastern-vitality` / `#pd-n8n-pipeline` / `#pd-instant-shelter` 的结构改 id、改内容,再给对应卡片加 `data-project="新id"` 即可,`pdOpen`/`pdCloseAll` 逻辑是通用的不用改。其余 3 张卡片(AIGC ×2、ARCHITECTURE 第一张)**待填写**,每张需要:真实项目名(标题)+ 一行简短描述(副标题)。
+
+**n8n 详情页素材清单**(`images/` 内,均已从原图缩放/转格式,不是原始大小):
+- `pd-n8n-cover.jpg`——用作 PRODUCT 第二张卡片背景图(`.wg-image--n8n-pipeline`)和详情页顶部大图,同一张图两处复用(和 `pd-ev-*` 的复用模式一致)
+- `pd-n8n-workflow-overview.webp`——整体 workflow 截图,详情页里用了新增的 `.pd-figure-wide` class 让它突破 720px 正文栏宽度、更醒目(复刻原文档"这张图要尽可能大"的要求)
+- `pd-n8n-llm-chain.webp` / `pd-n8n-select-stories.webp` / `pd-n8n-sdxl-generation.webp`——普通全宽 figure
+- `pd-n8n-structured-output.webp` / `pd-n8n-visual-prompt.webp` / `pd-n8n-generation-input.webp`——用 `.pd-figure-half` 半宽显示(和 `pd-ev-cover.png` 同款处理)
+- `pd-n8n-iteration.webp`——放在"06 / Iteration"小节里
+- `pd-n8n-daily-news-01~04.jpg`——对应源文件夹 `daily-news.jpg`/`daily-news 2/3/4.jpg`(依次是 2026.08.22/08.20/08.14/08.13 四天的成品日报截图,均为 1080×1920 手机长图缩放而来)。**01(08.22,TikTok 粉色插画那版)挑选作为正文正文"08 / Editorial Composition"小节的大图**,02/03/04 三张放进"Multiple Daily Runs"小节新增的 `.pd-gallery` 里(桌面三栏并排、平板两栏、手机横向滑动 `scroll-snap`)——四选一时是实际读图之后选的,不是默认取第一张
+
+**新增的通用 CSS**(以后其它详情页也能复用):`.pd-figure-wide`(`figure` 突破 720px 正文栏、封顶 1100px,居中)、`.pd-gallery` + 三档响应式(桌面三栏 grid / ≤1024px 两栏 / ≤760px 横向滚动单行,配 `scroll-snap-type:x mandatory`)。
+
+**Instant Shelter 详情页素材清单**(`images/pd-is-*`,均从源文件转换/缩放而来,不是原始大小):
+- `pd-is-render-01.jpg` / `pd-is-render-02.jpg`——两张全彩轴测渲染图(源 `1.pdf`/`2.png`),用作详情页开头的并排 hero 组图,`pd-is-render-01.jpg` 同时用作 ARCHITECTURE 第二张卡片的背景图(`.wg-image--instant-shelter`)
+- `pd-is-chernobyl-data.jpg`(源 `3.jpg`)+ `pd-is-contamination-diagram.jpg`(源 `4.png`)——Chernobyl 数据信息图 + 污染扩散剖面图,并排放在 "Research: Chernobyl and the Spread of Contamination" 小节
+- `pd-is-module-perspective.jpg`(源 `5.png`,原图标注 "PERSPECTIVE")——模块类型透视图,用 `.pd-figure-wide` 整宽显示在 "A Fleet of Modular Airborne Units" 小节
+- `pd-is-module-exploded.jpg`(源 `6.jpg`)+ `pd-is-cycle-diagram.jpg`(源 `7.pdf`,原图标注 DETECT/DEPLOY/OPERATE/DEPART)——模块爆炸图 + 四阶段运作循环图,并排放在 "Operation Cycle" 小节

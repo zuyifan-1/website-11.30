@@ -13,7 +13,7 @@
 3. **About 区**:左侧照片(黑白建筑照),右侧两段简介文字 + 经历表格(KPF / Perkins Eastman / Dezhou Institute / ECADI 四段经历)
 4. **Works 首页横幅区**(`.works-hero`,id="works",About 下方 / Coverflow 上方):整屏高度,底部对齐一行巨大的横向跑马灯文字 "WORKS · PRODUCT · AI · AIGC · ARCHITECTURE",纯 CSS `@keyframes` 无限循环从右向左滚动(`.works-marquee` 内复制两份文案,`translateX(0)→translateX(-50%)` 做无缝循环),点击顶部导航 WORKS(`href="#works"`)会滚动定位到这里;详见下方"Works 横幅"一节
 5. **项目 Coverflow 区**(`.proj-coverflow`,About/Works 横幅下方):真正的书本翻页浏览器(2026-08-20 第五次改版,取代了同一天更早的扁平 filmstrip),37 张 `Yifan_Portfolio.pdf` 单页渲染图(`images/book/page-NN.jpg`,每张本身已经是一个完整跨页,比如 page-01.jpg = 封面+目录)两两一组配成 19 组"对页"(`PROJ_PAIRS`),同一时刻只有当前这一组的左右两张跨页图可见(等于同时看到 4 个版面);点右侧箭头/向右拖/滚轮/方向键前进时,右边那张跨页会绕着书脊(左边缘)向左翻转过去、盖住左边那张,翻完后变成下一组的左右两页,左侧箭头是完全镜像的反向翻页——DOM 里只有当前这一组的两张静态图 + 一个翻页时才出现的双面翻转覆盖层,不再是许多张卡片排成一条队伍滑动;详见下方"项目 Coverflow"一节
-6. **Works 分类网格区**(`.works-grid`,id="worksGrid",Coverflow 下方):按 PRODUCT / AI EXPERIMENTS / ARCHITECTURE WORKS 三个类目分组的静态项目列表,每类两列卡片,卡片标题文字用 `position:sticky` 悬浮在图片上方,随滚动条钉住直到图片底边追上文字再一起滚走;详见下方"Works 分类网格"一节
+6. **Works 分类网格区**(`.works-grid`,id="worksGrid",Coverflow 下方):按 PRODUCT / AI EXPERIMENTS / ARCHITECTURE WORKS 三个类目分组的静态项目列表,每类两列卡片,卡片标题文字在图片正下方、和图片左边缘对齐;详见下方"Works 分类网格"一节
 
 ## 设计规范(改动时请保持一致,除非用户明确要求改)
 
@@ -114,10 +114,10 @@ About 区下方的书本浏览器。**这一节只讲当前(第五版)架构本�
 Coverflow 下方的静态项目列表,按类目分组,纯 CSS 效果,没有 JS 逻辑:
 
 - 结构是 `.wg-cat`(一个类目)→ `.wg-cat-label`(类目标题,如 "PRODUCT")→ `.wg-cat-row`(两列 grid)→ 若干 `.wg-card`
-- 每张 `.wg-card` 内部是 `.wg-caption`(标题 + 副标题)叠在 `.wg-image`(灰色占位块,`data-type="image-bg"`,换真实项目时直接改 `background`)上面,`.wg-caption` 用 `height:0` 让它在文档流里不占位置、`transform:translateY(28px)` 把可见内容视觉下移,不能用 `padding-top` 做这个偏移——padding 会撑开盒子实际占用的流内高度,直接把图片挤下去(踩过这个坑)
-- "文字钉住直到图片追上来"这个效果就是纯 `.wg-caption{position:sticky;top:110px;}`:`.wg-card` 的高度(等于图片高度)就是它的可粘滞范围,滚动到这个范围内文字贴着 `top:110px`(避开顶部 fixed 导航,110px 这个值取自 `.about` 已有的 `scroll-margin-top`)不动,滚出这个范围后跟着图片一起走
-- `.wg-caption-title`/`.wg-caption-sub` **没有**用 `class="ed"`,原因和 works-marquee/coverflow 一样:编辑器的 `freezeBox()` 只处理 `position:static` 元素(见 index.html 里 freezeBox 函数),遇到 `position:sticky` 不会转成 `absolute`,拖拽会失效甚至可能破坏粘滞效果;`.wg-cat-label` 和 `.wg-image` 是普通文档流元素、没有这个问题,所以带了 `class="ed"`,可以正常编辑
-- **踩过的坑**:`position:sticky` 一度完全不生效(文字跟着卡片一起滚,不会钉住)。根因是全局重置里 `html` 和 `body` 都单独设了 `overflow-x:hidden`(`html,body{...}` 规则块里那份是多余的,`html` 单独的规则已经够了),两个祖先同时裁剪 x 轴会在 Chromium 里制造出重复的滚动容器,导致 sticky 定位的 containing block 计算错乱。已经把 `html,body{}` 规则块里重复的 `overflow-x:hidden` 删掉,只保留 `html` 单独那条,水平滚动条不受影响(实测 `scrollWidth === clientWidth`),但这也意味着**以后任何新 sticky 元素都不用再额外处理这个问题了**,如果又出现 sticky 失效,先检查是不是有人在 body 或其他祖先上重新加了单独的 overflow-x
+- 每张 `.wg-card` 内部是 `.wg-image`(占位块或真实封面图,`data-type="image-bg"`,换真实项目时直接改 `background`)在上、`.wg-caption`(标题 + 副标题)在下,`.wg-caption` 是普通文档流元素(`display:flex;flex-direction:column;align-items:flex-start`),`margin-top` 留出和图片的间距,左边缘天然和图片左边缘对齐,不需要额外的水平对齐处理
+- **2026-08-22 之前**的版本里标题文字是用 `position:sticky` 叠在图片上方、随滚动钉住直到图片底边追上来才一起滚走(`height:0` + `transform:translateY(28px)` 让它在文档流里不占位置又能视觉下移),后来改成了当前"图片下方、左对齐"的静态布局,不再需要 sticky/height:0 这套技巧——如果以后又要做"文字钉在图片上"的效果,可以参考 git 历史里这版实现,但不代表要复原它
+- `.wg-caption-title`/`.wg-caption-sub` 目前仍然**没有**用 `class="ed"`(和 `.wg-cat-label`/`.wg-image` 不同,后两者是普通文档流元素、带了 `class="ed"` 可以正常编辑)——sticky 拿掉之后它们已经是纯 `position:static` 元素,`freezeBox()` 理论上可以正常处理,如果以后想让这两行文字也能在可视化编辑器里拖拽/改字号,直接加 `class="ed" data-type="text"` 应该就能用,只是目前还没有这么做
+- **历史踩过的坑(仅供参考,当前布局用不到 sticky 了)**:早期做 sticky 版本时,`position:sticky` 一度完全不生效,根因是全局重置里 `html` 和 `body` 都单独设了 `overflow-x:hidden`,两个祖先同时裁剪 x 轴会在 Chromium 里制造出重复的滚动容器,导致 sticky 定位的 containing block 计算错乱,已经把重复的那份删掉了;以后项目里其他地方如果要用新的 sticky 元素,记得留意这一条
 
 ## 已知限制
 

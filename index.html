@@ -161,7 +161,7 @@
     position:absolute;
     width:172px;
     height:212px;
-    border-radius:3px;
+    border-radius:0;
     overflow:hidden;
     pointer-events:none;
     z-index:60;
@@ -358,7 +358,7 @@
     height:var(--proj-card-h);
     display:flex;
     align-items:stretch;
-    border-radius:5px;
+    border-radius:0;
     overflow:hidden;
     perspective:var(--proj-perspective);
     /* Shows through on the trailing odd page, whose second leaf doesn't exist — reads as a
@@ -520,7 +520,7 @@
     max-width:86vw;
     max-height:82vh;
     object-fit:contain;
-    border-radius:4px;
+    border-radius:0;
     box-shadow:0 30px 70px rgba(0,0,0,.5);
     transform:scale(.94);
     transition:transform .32s cubic-bezier(.22,1,.36,1);
@@ -542,6 +542,47 @@
   }
   .proj-lightbox-close:hover{ background:rgba(255,255,255,.12); }
 
+  /* Same visual treatment as .proj-lightbox, but z-index sits above .project-detail (600)
+     since it's used to zoom images inside the case-study overlay pages. */
+  .pd-lightbox{
+    position:fixed;
+    inset:0;
+    z-index:650;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(18,18,16,.9);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .28s ease;
+  }
+  .pd-lightbox.show{ opacity:1; pointer-events:auto; }
+  .pd-lightbox img{
+    max-width:88vw;
+    max-height:86vh;
+    object-fit:contain;
+    border-radius:0;
+    box-shadow:0 30px 70px rgba(0,0,0,.5);
+    transform:scale(.94);
+    transition:transform .32s cubic-bezier(.22,1,.36,1);
+  }
+  .pd-lightbox.show img{ transform:scale(1); }
+  .pd-lightbox-close{
+    position:absolute;
+    top:24px;
+    right:28px;
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,.35);
+    background:transparent;
+    color:#fff;
+    font-size:20px;
+    line-height:1;
+    cursor:pointer;
+  }
+  .pd-lightbox-close:hover{ background:rgba(255,255,255,.12); }
+
   @media (prefers-reduced-motion: reduce){
     /* JS also skips the rotateY flip entirely under reduced motion (see projReducedMotion in
        the coverflow script) and cross-fades .proj-spread's opacity instead — this just keeps
@@ -549,6 +590,7 @@
     .proj-spread{ transition:opacity .2s ease; }
     .proj-meta{ transition:opacity .15s ease; }
     .proj-lightbox, .proj-lightbox img{ transition:opacity .15s ease; }
+    .pd-lightbox, .pd-lightbox img{ transition:opacity .15s ease; }
   }
 
   /* ============ WORKS GRID (categorized listing, PRODUCT / AI / ARCHITECTURE) ============ */
@@ -568,9 +610,9 @@
   .wg-cat + .wg-cat{ margin-top:72px; }
 
   .wg-cat-label{
-    font-size:12px;
+    font-size:20px;
     letter-spacing:.14em;
-    font-weight:500;
+    font-weight:600;
     text-transform:uppercase;
     color:var(--ink);
     margin-bottom:28px;
@@ -595,23 +637,15 @@
   }
   button.wg-card{ cursor:pointer; }
 
-  /* .wg-caption is position:sticky and intentionally left out of class="ed":
-     the visual editor's freezeBox() only converts position:static elements to
-     absolute for drag/resize, so a sticky caption would either ignore drags or
-     lose the pin-until-image-bottom scroll effect (same reason the works-marquee
-     spans and proj-coverflow cards are excluded). Edit its copy in the HTML. */
+  /* .wg-caption sits below .wg-image in normal document flow (2026-08-22),
+     left-aligned with the image's left edge. Intentionally left out of
+     class="ed" for now to match its sibling .wg-image handling. */
   .wg-caption{
-    position:sticky;
-    top:110px;
-    z-index:2;
-    height:0;
     display:flex;
-    justify-content:space-between;
+    flex-direction:column;
     align-items:flex-start;
-    gap:16px;
-    padding:0 24px;
-    transform:translateY(28px);
-    pointer-events:none;
+    gap:8px;
+    margin-top:20px;
   }
 
   .wg-caption-title{
@@ -626,8 +660,6 @@
     letter-spacing:.04em;
     line-height:1.5;
     color:var(--muted);
-    text-align:right;
-    max-width:160px;
   }
 
   .wg-image{
@@ -645,11 +677,28 @@
     background:#fff url('images/pd-n8n-cover.jpg') center/cover no-repeat;
   }
 
+  .wg-image--instant-shelter{
+    background:#fff url('images/pd-is-render-01.jpg') center 22%/cover no-repeat;
+  }
+
+  /* ARCHITECTURE category only (2026-08-22): 3-card bento instead of the usual
+     2-card row — two smaller cards stacked on the left, one tall portrait card
+     (the real project, Instant Shelter) on the right spanning both their height. */
+  .wg-cat-row--bento{ align-items:start; }
+  .wg-cat-row--bento .wg-col-left{
+    display:flex;
+    flex-direction:column;
+    gap:32px;
+  }
+  .wg-image--tall{ height:872px; } /* = 2 * 420px card image + 32px gap between the stacked left cards */
+
   @media (max-width:760px){
     .works-grid{ height:auto; overflow-y:visible; }
     .wg-cat-row{ grid-template-columns:1fr; gap:24px; }
     .wg-image{ height:280px; }
-    .wg-caption{ top:88px; padding:0 18px; transform:translateY(20px); }
+    .wg-image--tall{ height:280px; }
+    .wg-cat-row--bento .wg-col-left{ gap:24px; }
+    .wg-caption{ margin-top:14px; gap:6px; }
     .wg-caption-title{ font-size:16px; }
   }
 
@@ -704,7 +753,7 @@
   .pd-back:hover{ background:rgba(255,255,255,.35); }
 
   .pd-article{
-    max-width:720px;
+    max-width:864px;
     margin:0 auto;
     padding:24px 24px 140px;
   }
@@ -731,7 +780,7 @@
     font-size:19px;
     line-height:1.55;
     color:#5a5b54;
-    max-width:560px;
+    max-width:672px;
     margin-bottom:20px;
   }
 
@@ -745,12 +794,15 @@
   }
 
   .pd-article figure{ margin:36px 0; }
-  .pd-figure-half{ width:50%; margin-left:auto; margin-right:auto; }
+  .pd-article figure.pd-figure-half{ width:50%; margin-left:auto; margin-right:auto; }
+  .pd-article figure.pd-figure-wide{ width:100vw; max-width:1100px; margin-left:50%; transform:translateX(-50%); }
+  .pd-article figure.pd-figure-poster{ width:56%; margin-left:auto; margin-right:auto; }
   .pd-article img{
     width:100%;
     display:block;
-    border-radius:6px;
+    border-radius:0;
     box-shadow:0 20px 50px rgba(30,30,20,.14);
+    cursor:zoom-in;
   }
   .pd-article figcaption{
     font-size:12.5px;
@@ -776,7 +828,7 @@
   }
 
   .pd-article p{
-    font-size:17.5px;
+    font-size:21px;
     line-height:1.75;
     color:#3a3b36;
     margin-bottom:18px;
@@ -786,7 +838,7 @@
     margin:0 0 18px 20px;
   }
   .pd-article li{
-    font-size:17.5px;
+    font-size:21px;
     line-height:1.7;
     color:#3a3b36;
     margin-bottom:8px;
@@ -857,13 +909,101 @@
     margin-top:14px;
   }
 
+  .pd-gallery{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:16px;
+    margin:40px 0;
+  }
+  .pd-gallery img{
+    width:80%;
+    margin:0 auto;
+    display:block;
+    border-radius:0;
+    box-shadow:0 20px 50px rgba(30,30,20,.14);
+  }
+
+  .pd-gallery--duo{ grid-template-columns:repeat(2, 1fr); }
+  .pd-gallery--duo img{ width:100%; }
+
+  /* Instant Shelter only (2026-08-22): the Architecture full-bleed detail-page template.
+     Every figure/gallery breaks out of .pd-article's 864px reading column (same break-out
+     trick .pd-figure-wide already used, just without its 1100px cap) but stops 20mm short of
+     each viewport edge instead of running fully edge-to-edge, so there's a consistent 20mm
+     margin left and right. ID selector outranks the .pd-article/.pd-figure-wide class rules
+     above (and their breakpoint overrides) so this wins at every width without !important. */
+  #pd-instant-shelter .pd-article figure{
+    width:calc(100vw - 40mm);
+    margin-left:50%;
+    transform:translateX(-50%);
+  }
+  /* Duo galleries (render-01/02, chernobyl/contamination, exploded/cycle) use the same 20mm
+     gutter between the two images as the outer page margin, instead of the site-wide 16px
+     .pd-gallery gap. */
+  #pd-instant-shelter .pd-gallery{
+    gap:20mm;
+  }
+  /* The opening render-01/render-02 pair: each column is exactly half the figure width (minus
+     the grid gap). render-01 keeps its natural intrinsic ratio (height:auto), sizing the
+     shared grid row. render-02's intrinsic ratio is slightly wider (1125x1800 vs 1080x1800),
+     so at equal column width it renders shorter — height:100% stretches it (width unchanged,
+     a single-axis scale) to match render-01's height instead of leaving the two visibly
+     uneven. */
+  #pd-instant-shelter .pd-gallery--hero img{
+    height:auto;
+  }
+  #pd-instant-shelter .pd-gallery--hero img:nth-child(2){
+    height:100%;
+  }
+  /* Intro/heading text left-aligns with the images: same 20mm inset from the viewport edge
+     (the figure's left edge), not centered in the old 864px column. Column length is 68% of
+     the full figure width (a proportion borrowed from a reference layout), not tied to a
+     single duo-gallery column. */
+  #pd-instant-shelter .pd-eyebrow,
+  #pd-instant-shelter .pd-title,
+  #pd-instant-shelter .pd-subtitle,
+  #pd-instant-shelter .pd-byline,
+  #pd-instant-shelter .pd-article h2,
+  #pd-instant-shelter .pd-article h3,
+  #pd-instant-shelter .pd-article p{
+    margin-left:calc(50% - 50vw + 20mm);
+    max-width:calc((100vw - 40mm) * 0.68);
+  }
+
+  @media (max-width:760px){
+    /* The 15mm/1.25x formulas above are tuned for desktop-width galleries; at phone widths
+       they'd squeeze a duo image column (and the text riding on it) down to a sliver. Fall
+       back to the same 16px inset the rest of .pd-article uses on mobile, full width. */
+    #pd-instant-shelter .pd-article figure{
+      width:calc(100vw - 32px);
+    }
+    #pd-instant-shelter .pd-eyebrow,
+    #pd-instant-shelter .pd-title,
+    #pd-instant-shelter .pd-subtitle,
+    #pd-instant-shelter .pd-byline,
+    #pd-instant-shelter .pd-article h2,
+    #pd-instant-shelter .pd-article h3,
+    #pd-instant-shelter .pd-article p{
+      margin-left:calc(50% - 50vw + 16px);
+      max-width:calc(100vw - 32px);
+    }
+  }
+
+  @media (max-width:1024px){
+    .pd-article figure.pd-figure-wide{ width:92vw; }
+    .pd-gallery{ grid-template-columns:repeat(2, 1fr); }
+  }
+
   @media (max-width:760px){
     .pd-topbar{ padding:18px 20px; }
     .pd-article{ padding:16px 16px 100px; }
     .pd-title{ font-size:32px; }
     .pd-subtitle{ font-size:16.5px; }
     .pd-article h2{ font-size:22px; }
-    .pd-article p, .pd-article li{ font-size:16px; }
+    .pd-article figure.pd-figure-wide{ width:100%; margin-left:0; transform:none; }
+    .pd-gallery{ grid-template-columns:1fr; grid-auto-flow:column; grid-auto-columns:78%; overflow-x:auto; -webkit-overflow-scrolling:touch; scroll-snap-type:x mandatory; padding-bottom:6px; }
+    .pd-gallery img{ scroll-snap-align:start; }
+    .pd-article p, .pd-article li{ font-size:19.2px; }
   }
 
   .spacer{position:relative;z-index:1;min-height:38vh;}
@@ -1090,64 +1230,78 @@
     <img id="projLightboxImg" alt="">
   </div>
 
+  <div class="pd-lightbox" id="pdLightbox" aria-hidden="true">
+    <button type="button" class="pd-lightbox-close" id="pdLightboxClose" aria-label="关闭">&times;</button>
+    <img id="pdLightboxImg" alt="">
+  </div>
+
   <section class="works-grid" id="worksGrid">
     <div class="wg-cat">
       <div class="wg-cat-label ed" data-type="text">PRODUCT</div>
       <div class="wg-cat-row">
         <button type="button" class="wg-card" data-project="eastern-vitality" aria-haspopup="dialog">
+          <div class="wg-image wg-image--eastern-vitality ed" data-type="image-bg"></div>
           <div class="wg-caption">
             <div class="wg-caption-title">EASTERN VITALITY</div>
             <div class="wg-caption-sub">Real-time motion tracking for traditional Baduanjin practice</div>
           </div>
-          <div class="wg-image wg-image--eastern-vitality ed" data-type="image-bg"></div>
         </button>
-        <div class="wg-card">
-          <div class="wg-caption">
-            <div class="wg-caption-title">PRODUCT</div>
-            <div class="wg-caption-sub">Brand brand brand, brand</div>
-          </div>
+        <button type="button" class="wg-card" data-project="n8n-pipeline" aria-haspopup="dialog">
           <div class="wg-image wg-image--n8n-pipeline ed" data-type="image-bg"></div>
+          <div class="wg-caption">
+            <div class="wg-caption-title">AI DAILY NEWS AUTOMATION</div>
+            <div class="wg-caption-sub">An n8n pipeline that turns 140+ daily RSS stories into 3 published editorial visuals</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <div class="wg-cat">
+      <div class="wg-cat-label ed" data-type="text">AIGC</div>
+      <div class="wg-cat-row">
+        <div class="wg-card">
+          <div class="wg-image ed" data-type="image-bg"></div>
+          <div class="wg-caption">
+            <div class="wg-caption-title">AIGC</div>
+            <div class="wg-caption-sub">Brand brand brand, brand</div>
+          </div>
+        </div>
+        <div class="wg-card">
+          <div class="wg-image ed" data-type="image-bg"></div>
+          <div class="wg-caption">
+            <div class="wg-caption-title">AIGC</div>
+            <div class="wg-caption-sub">Brand brand brand, brand</div>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="wg-cat">
-      <div class="wg-cat-label ed" data-type="text">AI EXPERIMENTS</div>
-      <div class="wg-cat-row">
-        <div class="wg-card">
-          <div class="wg-caption">
-            <div class="wg-caption-title">AI EXPERIMENTS</div>
-            <div class="wg-caption-sub">Brand brand brand, brand</div>
+      <div class="wg-cat-label ed" data-type="text">ARCHITECTURE</div>
+      <div class="wg-cat-row wg-cat-row--bento">
+        <div class="wg-col-left">
+          <div class="wg-card">
+            <div class="wg-image ed" data-type="image-bg"></div>
+            <div class="wg-caption">
+              <div class="wg-caption-title">ARCHITECTURE</div>
+              <div class="wg-caption-sub">Brand brand brand, brand</div>
+            </div>
           </div>
-          <div class="wg-image ed" data-type="image-bg"></div>
-        </div>
-        <div class="wg-card">
-          <div class="wg-caption">
-            <div class="wg-caption-title">AI EXPERIMENTS</div>
-            <div class="wg-caption-sub">Brand brand brand, brand</div>
+          <div class="wg-card">
+            <div class="wg-image ed" data-type="image-bg"></div>
+            <div class="wg-caption">
+              <div class="wg-caption-title">ARCHITECTURE</div>
+              <div class="wg-caption-sub">Brand brand brand, brand</div>
+            </div>
           </div>
-          <div class="wg-image ed" data-type="image-bg"></div>
         </div>
-      </div>
-    </div>
-
-    <div class="wg-cat">
-      <div class="wg-cat-label ed" data-type="text">ARCHITECTURE WORKS</div>
-      <div class="wg-cat-row">
-        <div class="wg-card">
+        <button type="button" class="wg-card" data-project="instant-shelter" aria-haspopup="dialog">
+          <div class="wg-image wg-image--instant-shelter wg-image--tall ed" data-type="image-bg"></div>
           <div class="wg-caption">
-            <div class="wg-caption-title">ARCHITECTURE WORKS</div>
-            <div class="wg-caption-sub">Brand brand brand, brand</div>
+            <div class="wg-caption-title">INSTANT SHELTER</div>
+            <div class="wg-caption-sub">A mobile, modular balloon infrastructure for emergency response above Manhattan</div>
           </div>
-          <div class="wg-image ed" data-type="image-bg"></div>
-        </div>
-        <div class="wg-card">
-          <div class="wg-caption">
-            <div class="wg-caption-title">ARCHITECTURE WORKS</div>
-            <div class="wg-caption-sub">Brand brand brand, brand</div>
-          </div>
-          <div class="wg-image ed" data-type="image-bg"></div>
-        </div>
+        </button>
       </div>
     </div>
   </section>
@@ -1300,6 +1454,238 @@
         </div>
         <p class="pd-cta-note">The live demo might be slow to open the first time.</p>
       </div>
+    </article>
+  </div>
+
+  <div class="project-detail" id="pd-n8n-pipeline" aria-hidden="true">
+    <div class="pd-topbar">
+      <button type="button" class="pd-back" data-pd-close aria-label="Back to Works">&larr; Back</button>
+    </div>
+    <article class="pd-article">
+      <div class="pd-eyebrow">Product &middot; AI Workflow Automation</div>
+      <h1 class="pd-title">AI Daily News Automation</h1>
+      <p class="pd-subtitle">From 140+ global news candidates to 3 publish-ready editorial visuals a day &mdash; an n8n pipeline that filters, judges, and illustrates the news on its own.</p>
+      <div class="pd-byline">By Yifan Zu &middot; 7 min read</div>
+
+      <figure>
+        <img src="images/pd-n8n-cover.jpg" alt="Diagram showing the pipeline collapsing 140+ RSS news candidates down through an intelligence layer into 3 final daily stories">
+        <figcaption>From information overload to a focused daily editorial output.</figcaption>
+      </figure>
+
+      <h2>01 / The Problem</h2>
+      <p>Most news aggregators solve the problem of getting information <em>into</em> one place. But the real cost isn&rsquo;t collection &mdash; it&rsquo;s everything that has to happen after the news arrives.</p>
+      <p>Every day, facing a large volume of incoming stories, I still had to decide: which ones actually matter? Which are just duplicate coverage of the same event? Which are shareable but not genuinely significant? Which have already lost their news value? And once a handful of stories are chosen, someone still has to summarize, illustrate, and lay them out.</p>
+      <p>If all of that stays manual, then automating the &ldquo;collection&rdquo; step alone doesn&rsquo;t actually lower the cost of producing content. So I reframed the problem:</p>
+      <p><em>Can I build a complete AI pipeline that goes from raw information, to editorial judgment, to a finished visual product?</em></p>
+
+      <h2>02 / System Design</h2>
+      <p>I didn&rsquo;t hand all the news to one LLM and ask it to filter, summarize, and generate in a single pass. That approach is simple, but any single failure anywhere in the chain corrupts the final output, and it becomes very hard to tell where the error came from.</p>
+      <p>Instead I split the whole process into six clearly scoped stages:</p>
+      <p><strong>Collect &rarr; Filter &rarr; Understand &rarr; Rank &rarr; Generate &rarr; Compose</strong></p>
+      <h3>Collect &amp; Filter</h3>
+      <p>The first half of the pipeline controls the quality of data entering the AI system. RSS feeds are polled continuously, then a freshness rule, URL de-duplication, and a history check strip out repeat and stale stories before anything reaches the model.</p>
+      <h3>Understand &amp; Rank</h3>
+      <p>What&rsquo;s left goes to the LLM, which classifies event type, region, and public significance and produces a structured Chinese headline and summary. Those results then pass into an independent product-rules layer that applies hard-news filtering and importance ranking.</p>
+      <h3>Generate &amp; Compose</h3>
+      <p>Only the final selected stories reach content generation. The system writes an English image prompt for each story, generates the artwork with SDXL, and composes the image with its Chinese headline, summary, category, and date into one unified daily visual.</p>
+      <p>This modular structure means every stage can be tested on its own and tuned independently, without redesigning the whole chain.</p>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-n8n-workflow-overview.webp" alt="Full n8n workflow canvas: Schedule Trigger and RSS Read feed into freshness and duplicate-detection gates, then a Basic LLM Chain with structured output parsing, followed by a Select Daily Stories node, an image-prompt LLM chain, a Forge SDXL image-generation call, and nodes that compose and write the final daily poster to disk">
+        <figcaption>End-to-end workflow: RSS ingestion &rarr; AI evaluation &rarr; story selection &rarr; image generation &rarr; editorial output.</figcaption>
+      </figure>
+
+      <h2>03 / AI Understanding</h2>
+      <p>At first, I only asked the LLM to classify and summarize each story in Chinese. But real-world content quickly surfaced a problem: <strong>a story the model understands correctly isn&rsquo;t automatically a story worth including.</strong></p>
+      <p>Influencer news, lifestyle pieces, human-interest stories, and social-media trends can all be highly shareable without carrying much public importance. So I turned the LLM from a summarizer into an editorial judgment layer. Alongside the Chinese headline and summary, every story now also returns:</p>
+      <ul>
+        <li><b>category</b> &mdash; the story&rsquo;s subject matter</li>
+        <li><b>region</b> &mdash; where the event is primarily taking place</li>
+        <li><b>impactScore</b> &mdash; how significant the story is to the public</li>
+        <li><b>confidence</b> &mdash; how confident the model is in its own judgment</li>
+        <li><b>isMajorNews</b> &mdash; whether the story clears the bar for a major-news candidate</li>
+        <li><b>newsType</b> &mdash; hard news, economic, disaster, science &amp; tech, soft news, and so on</li>
+      </ul>
+      <p>&ldquo;Is this story important?&rdquo; stopped being just a sentence of natural-language reasoning from the model &mdash; it became a signal the rest of the system could compute on.</p>
+
+      <figure>
+        <img src="images/pd-n8n-llm-chain.webp" alt="n8n Basic LLM Chain node open in the editor, with a hard-news-editor system prompt on the left and structured JSON output on the right showing category, region, impactScore, confidence, isMajorNews, and newsType for 25 processed stories">
+        <figcaption>LLM processing candidate stories and returning structured editorial judgments.</figcaption>
+      </figure>
+
+      <h2>04 / Structured Evaluation</h2>
+      <p>Getting the model to &ldquo;answer in a format&rdquo; still wasn&rsquo;t reliable enough &mdash; if the fields, order, or types drifted from run to run, the downstream filtering nodes couldn&rsquo;t depend on them. So I added a Structured Output Parser with a fixed schema:</p>
+      <ul>
+        <li><b>impactScore</b> (0&ndash;100) &mdash; how much public impact the story carries</li>
+        <li><b>confidence</b> (0&ndash;1) &mdash; the model&rsquo;s confidence in its current judgment</li>
+        <li><b>isMajorNews</b> (true / false) &mdash; whether the story qualifies for the major-news candidate pool</li>
+        <li><b>newsType</b> (HARD_NEWS / ECONOMIC_NEWS / DISASTER / SCIENCE_TECH / &hellip;) &mdash; which downstream rule set should apply</li>
+      </ul>
+      <p>This isn&rsquo;t about making the JSON look tidy. What matters is that <strong>the AI&rsquo;s output became data the product logic could read directly.</strong> Nothing downstream needs to &ldquo;interpret&rdquo; the model anymore &mdash; it just reads defined fields and applies rules.</p>
+
+      <figure class="pd-figure-half">
+        <img src="images/pd-n8n-structured-output.webp" alt="Structured output table for one story showing category POLITICS_DIPLOMACY, region EUROPE, impactScore 70, confidence 0.9, isMajorNews true, and newsType HARD_NEWS">
+        <figcaption>Structured model output converted into deterministic downstream signals.</figcaption>
+      </figure>
+
+      <h2>05 / Selection Strategy</h2>
+      <p>Even after the LLM flags a story as major news, I still don&rsquo;t send every <code>isMajorNews = true</code> item straight into generation. Model judgment needs a boundary drawn by product rules.</p>
+      <p>To make it into the daily set, a story must, at minimum: be recently published; belong to an allowed hard-news type; clear a minimum <code>impactScore</code>; clear a minimum <code>confidence</code>; not be entertainment, lifestyle, or other soft news; and pass a second URL/content duplicate check. Only after these hard rules does the system rank by impact, confidence, recency, region, and category to keep the final set diverse &mdash; leaving the top 3 stories for the day&rsquo;s visual report.</p>
+      <p>In a typical run: <strong>20+ evaluated stories &rarr; 3 selected stories.</strong> This stage made one thing clear to me &mdash; the LLM supplies semantic judgment, but product reliability has to come from deterministic rules.</p>
+
+      <figure>
+        <img src="images/pd-n8n-select-stories.webp" alt="06 Select Daily Stories node: JavaScript rules code enforcing MAX_STORIES = 3, MIN_IMPACT_SCORE = 70, MIN_CONFIDENCE = 0.75, MAX_PER_REGION and MAX_PER_CATEGORY caps, reducing 25 evaluated stories down to a 3-item output table">
+        <figcaption>Deterministic selection layer reducing evaluated stories to the final daily Top 3.</figcaption>
+      </figure>
+
+      <h2>06 / Iteration</h2>
+      <p>Running the system for real surfaced a very specific problem. In one daily run, a month-old earthquake story reappeared in that day&rsquo;s Top 3.</p>
+      <p>By pure &ldquo;how important is this event&rdquo; standards, nothing was wrong &mdash; it scored high on impact and was genuinely a major disaster. But as a <em>daily</em> news product, it clearly shouldn&rsquo;t have surfaced again.</p>
+      <h3>Problem</h3>
+      <p>The original selection logic mainly asked: <em>is this story important?</em> Publish time was only a minor ranking bonus.</p>
+      <h3>Insight</h3>
+      <p>Importance and freshness turned out to be two completely different product dimensions. An event can be very important and still no longer belong to <em>today</em>.</p>
+      <h3>Change</h3>
+      <p>I normalized <code>publishedAt</code> and added <code>ageHours</code>, <code>publishedAtValid</code>, and <code>isFreshByPublishedAt</code>. Freshness stopped being a sorting factor and became a hard eligibility rule. The logic changed from:</p>
+      <p><strong>High Impact &rarr; Selected</strong></p>
+      <p>to:</p>
+      <p><strong>Freshness + Major News + News Type + Confidence + Impact &rarr; Selected</strong></p>
+      <p>After that change, an important-but-expired historical event can no longer make the daily report just because of a high <code>impactScore</code>.</p>
+
+      <figure>
+        <img src="images/pd-n8n-iteration.webp" alt="n8n item output showing the added freshness fields publishedAtValid: true, ageHours: 14.05, and isFreshByPublishedAt: true used to gate stale stories out of the daily selection">
+        <figcaption>Freshness became a hard eligibility rule after real-world failure cases.</figcaption>
+      </figure>
+
+      <p>Running the system live surfaced other issues too: soft news occasionally misjudged as major news; the same event arriving through different RSS feeds; the model&rsquo;s output fields drifting between runs; and the history de-duplication blocking already-processed stories from re-entering the LLM on repeat runs. Fixing these pushed the project from &ldquo;the model can run&rdquo; toward &ldquo;a system that can be tested, that fails legibly, and that can be traced and re-run.&rdquo;</p>
+
+      <h2>07 / Generative Visual Pipeline</h2>
+      <p>Once the Top 3 stories are locked in, the pipeline moves into AIGC image generation &mdash; and again, I didn&rsquo;t let one model own every part of that job. Content understanding and visual generation are kept separate.</p>
+
+      <h3>Step 01 &mdash; Generate Visual Prompt</h3>
+      <p>An LLM writes an English <code>imagePromptEn</code> for each selected story, describing the subject, setting, location, key visual elements, and an editorial-photography style. SDXL never has to re-read the article &mdash; it just executes a clearly scoped visual brief.</p>
+
+      <figure class="pd-figure-half">
+        <img src="images/pd-n8n-visual-prompt.webp" alt="Output table of three generated imagePromptEn prompts, e.g. a stylized silhouette with a privacy shield for the TikTok story and an aerial grain-silo scene for the Ukraine farmers story, each written in an editorial photography style with space reserved for title and subtitle overlays">
+        <figcaption>Story semantics transformed into a dedicated visual-generation prompt.</figcaption>
+      </figure>
+
+      <h3>Step 02 &mdash; Prepare Generation Input</h3>
+      <p>After the prompt is generated, the system re-merges it with the story&rsquo;s original fields, so the final image still maps back to the exact headline, summary, category, and daily rank it belongs to. I also added a negative prompt to suppress common generation failures &mdash; text, logos, watermarks, blur, distorted or duplicated objects.</p>
+
+      <figure class="pd-figure-half">
+        <img src="images/pd-n8n-generation-input.webp" alt="Merged input item combining editorial fields — originalTitle, category, region, impactScore, confidence, newsType, dailyRank — with the generation request body sent to the local Forge API">
+        <figcaption>Editorial metadata and image-generation instructions merged into one controlled input.</figcaption>
+      </figure>
+
+      <h3>Step 03 &mdash; Generate Editorial Imagery</h3>
+      <p>The system calls a local Forge API to run SDXL against each story&rsquo;s prompt. This stage runs entirely on a local model, so it doesn&rsquo;t depend on a paid image-generation API.</p>
+
+      <figure>
+        <img src="images/pd-n8n-sdxl-generation.webp" alt="Forge Generate Image HTTP node configured as a POST to a local host.docker.internal SDXL txt2img endpoint, with the generated image data returned in the output panel">
+        <figcaption>Local SDXL generation producing editorial imagery for each selected story.</figcaption>
+      </figure>
+
+      <p>Why split these three steps apart? Because news understanding and visual generation call on two different kinds of capability. LLMs are better at semantics, judgment, structured information, and prompt writing. SDXL is better at composition, scene, style, and visual expression. Decoupling them means each model only does what it&rsquo;s actually good at, and each can be tuned on its own.</p>
+
+      <h2>08 / Editorial Composition</h2>
+      <p>The other key product decision in the visual stage: <strong>don&rsquo;t let SDXL generate the final news poster directly.</strong> Generative models are good at building a believable scene, but they can&rsquo;t reliably render accurate Chinese headlines, summaries, or dates. So the final output stays split into two layers.</p>
+      <h3>AI Layer</h3>
+      <p>Owns the editorial imagery &mdash; scene, subject, environment, visual style.</p>
+      <h3>Layout Layer</h3>
+      <p>Owns the headline, summary, category, date, information hierarchy, and layout &mdash; all rendered precisely by code.</p>
+      <p>A program then recombines the three stories into the final poster: one lead story carries the largest visual weight, and two secondary stories cover the day&rsquo;s other key events, each tagged with its category. This is the underlying principle:</p>
+      <p><strong>Generative where creativity matters. Deterministic where accuracy matters.</strong></p>
+
+      <figure class="pd-figure-poster">
+        <img src="images/pd-n8n-daily-news-02.jpg" alt="Daily news poster dated 2026.08.20, leading with an ICC story opposing US sanctions, alongside secondary stories on a Central African Republic mine landslide and US sanctions on ICC members">
+        <figcaption>Final automated daily editorial output.</figcaption>
+      </figure>
+
+      <h2>Multiple Daily Runs</h2>
+      <p>This project isn&rsquo;t a single successful demo. Run on different days, the system re-collects, re-filters, re-ranks, re-writes prompts, re-generates images, and re-composes the layout from scratch. The visual structure stays consistent while the stories and artwork change every day.</p>
+
+      <figure>
+        <div class="pd-gallery">
+          <img src="images/pd-n8n-daily-news-01.jpg" alt="Final composed daily news poster dated 2026.08.22, leading with a TikTok $400 million child-privacy settlement story above two secondary stories on Ukrainian grain exports and the Ebola outbreak in the DRC">
+          <img src="images/pd-n8n-daily-news-03.jpg" alt="Daily news poster dated 2026.08.14, leading with a story on six major 2026 earthquakes, alongside secondary stories on Ukrainian civilian casualties and the Colombia earthquake rescue effort">
+          <img src="images/pd-n8n-daily-news-04.jpg" alt="Daily news poster dated 2026.08.13, leading with a story on Europe's third heat wave of the summer, alongside secondary stories on Eurovision's wartime hosting rule and Russia barring an opposition party from elections">
+        </div>
+        <figcaption>Different daily runs produce new editorial combinations while preserving the same information hierarchy and visual system.</figcaption>
+      </figure>
+
+      <h2>09 / Outcome</h2>
+      <p>The project ultimately produced a complete daily AI content pipeline:</p>
+      <p>140+ RSS Stories &rarr; Freshness + Deduplication &rarr; LLM Understanding &rarr; Structured Evaluation &rarr; Top 3 Selection &rarr; Image Prompt Generation &rarr; SDXL Visual Generation &rarr; Editorial Composition &rarr; Daily Archive.</p>
+      <p>What it ultimately validates isn&rsquo;t &ldquo;can AI generate an image?&rdquo; but a more practical question: <em>how do you turn an unreliable generative capability into a product system with clear inputs, judgment criteria, failure boundaries, and a stable output?</em></p>
+
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li><b>AI judgment needs deterministic boundaries.</b> An LLM can supply semantic judgment, but product rules decide whether the system is actually reliable.</li>
+        <li><b>Model capability and product reliability are different problems.</b> A model being able to do something doesn&rsquo;t mean the feature has a stable product experience yet.</li>
+        <li><b>Separate creative tasks from accuracy-critical tasks.</b> Letting the generative model own visual creativity, and the program own accuracy-critical content and layout, produces a more stable final result.</li>
+      </ul>
+    </article>
+  </div>
+
+  <div class="project-detail" id="pd-instant-shelter" aria-hidden="true">
+    <div class="pd-topbar">
+      <button type="button" class="pd-back" data-pd-close aria-label="Back to Works">&larr; Back</button>
+    </div>
+    <article class="pd-article">
+      <div class="pd-eyebrow">Architecture &middot; Studio Project</div>
+      <h1 class="pd-title">Instant Shelter</h1>
+      <p class="pd-subtitle">A mobile, modular emergency-response infrastructure that arrives, operates, transforms, and disappears above the city &mdash; deployed as a fleet of airborne balloon units around Manhattan&rsquo;s Empire State Building.</p>
+      <div class="pd-byline">By Yifan Zu &middot; Columbia University GSAPP, Spring 2025 Studio &middot; Instructor Maria Rius Ruiz</div>
+
+      <figure>
+        <div class="pd-gallery pd-gallery--duo pd-gallery--hero">
+          <img src="images/pd-is-render-01.jpg" alt="Axonometric illustration of red and orange balloon units descending over Manhattan bridges and rooftops toward the Empire State Building, with a rescuer rappelling from a bridge cable">
+          <img src="images/pd-is-render-02.jpg" alt="Axonometric illustration of balloon units carrying modular capsules and control centers clustered around the Empire State Building, with a cyclist and pedestrians in the foreground">
+        </div>
+      </figure>
+
+      <p>Instant Shelter explores how temporary urban infrastructure can respond to sudden environmental and humanitarian emergencies in dense cities. Rather than treating emergency architecture as a fixed shelter or permanent facility, the project asks how an urban support system could arrive, operate, transform, and disappear according to changing conditions.</p>
+
+      <h2>Research: Chernobyl and the Spread of Contamination</h2>
+      <p>The project began with research into nuclear radiation and its spatial consequences in Chernobyl. The study revealed that the impact of radiation is not determined by the incident alone. Its movement and intensity are also shaped by atmospheric conditions, wind patterns, surrounding buildings, urban density, and the physical context through which contamination travels.</p>
+
+      <figure>
+        <div class="pd-gallery pd-gallery--duo">
+          <img src="images/pd-is-chernobyl-data.jpg" alt="Chernobyl disaster research infographic showing the 1986 explosion timeline, total radioactive material released, affected regions, exclusion zones, and radiation exposure statistics for workers, residents, and evacuees">
+          <img src="images/pd-is-contamination-diagram.jpg" alt="Axonometric section diagram showing contamination spreading through atmospheric, canopy, and building layers down through topsoil, leaching layer, subsoil, weathered rock, and fractured aquifer beneath a city block">
+        </div>
+        <figcaption>Radiation &amp; Contamination Research &mdash; Chernobyl</figcaption>
+      </figure>
+
+      <h2>From One Disaster to a General System</h2>
+      <p>This observation shifted the project away from designing for one specific disaster and toward a broader and more adaptable emergency-response system. Instead of responding exclusively to nuclear contamination, Instant Shelter develops a mobile purification, rescue, and temporary-support infrastructure capable of adapting to different forms of urban crisis&mdash;including fire, airborne contamination, extreme heat, hazardous environments, and mass-casualty events.</p>
+      <p>The project reinterprets the 1960s concept of Instant City through a contemporary emergency context. While the original Instant City imagined temporary urbanism as a vehicle for culture, communication, and festivity, Instant Shelter replaces this utopian condition with one of damage control and urban resilience. Here, mobility is no longer used to temporarily create a city, but to temporarily sustain one when its existing systems begin to fail.</p>
+
+      <h2>Site: Empire State Building</h2>
+      <p>The proposal is situated around the Empire State Building, one of Manhattan&rsquo;s most recognizable landmarks and part of an exceptionally dense urban environment. The location acts both as a symbolic center and as a testing ground for understanding how an emergency infrastructure might operate within a highly populated vertical city.</p>
+
+      <h2>A Fleet of Modular Airborne Units</h2>
+      <p>The system is conceived as a fleet of modular airborne units carried by balloon-based structures. Individual units can travel directly toward affected areas, deploy localized aid, purification systems, medical support, or environmental protection, while multiple modules can aggregate above a crisis zone to form larger temporary floating infrastructures.</p>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-is-module-perspective.jpg" alt="Top-down perspective diagram of the modular balloon system, showing individual unit types — cooling units, medical capsules, shelters, and control centers — arranged around the Empire State Building with their internal floor plans">
+        <figcaption>Modular Balloon Unit Types</figcaption>
+      </figure>
+
+      <h2>Operation Cycle</h2>
+      <p>The system operates through a continuous emergency-response cycle. Once an abnormal condition or damage event is detected, the appropriate modules are dispatched and deployed toward the affected area. They then operate according to the specific emergency&mdash;providing purification, shelter, rescue support, environmental control, or temporary infrastructure. Once the immediate crisis has been stabilized, the modules detach, regroup, and move toward the next location where they are needed.</p>
+
+      <figure>
+        <div class="pd-gallery pd-gallery--duo">
+          <img src="images/pd-is-module-exploded.jpg" alt="Exploded axonometric diagram of the balloon system's individual modules — cooling unit, medical capsule, shelter, and control center — connected by color-coded lines showing how they combine above the Empire State Building">
+          <img src="images/pd-is-cycle-diagram.jpg" alt="Four-panel skyline diagram labeled Detect, Deploy, Operate, and Depart, showing balloon units first sensing a disturbance, then arriving in growing numbers, clustering densely over the crisis, and finally dispersing away from the site">
+        </div>
+        <figcaption>System Components and the Detect &middot; Deploy &middot; Operate &middot; Depart Cycle</figcaption>
+      </figure>
+
+      <h2>Conclusion</h2>
+      <p>Rather than proposing another permanent layer of urban infrastructure, Instant Shelter imagines resilience as something mobile, distributed, and temporary&mdash;an architecture that appears only when the city can no longer support itself, and leaves once its role is complete.</p>
     </article>
   </div>
 
@@ -2458,8 +2844,34 @@
   document.querySelectorAll('.project-detail [data-pd-close]').forEach(function(btn){
     btn.addEventListener('click', pdCloseAll);
   });
+
+  // ---- project detail image lightbox (click any figure image inside a case study to zoom) ----
+  var pdLightbox = document.getElementById('pdLightbox');
+  var pdLightboxImg = document.getElementById('pdLightboxImg');
+  var pdLightboxClose = document.getElementById('pdLightboxClose');
+  function pdOpenLightbox(img){
+    pdLightboxImg.src = img.currentSrc || img.src;
+    pdLightboxImg.alt = img.alt || '';
+    pdLightbox.classList.add('show');
+    pdLightbox.setAttribute('aria-hidden', 'false');
+  }
+  function pdCloseLightbox(){
+    pdLightbox.classList.remove('show');
+    pdLightbox.setAttribute('aria-hidden', 'true');
+  }
+  document.querySelectorAll('.pd-article img').forEach(function(img){
+    img.addEventListener('click', function(){
+      if(editMode) return;
+      pdOpenLightbox(img);
+    });
+  });
+  pdLightboxClose.addEventListener('click', pdCloseLightbox);
+  pdLightbox.addEventListener('click', function(e){ if(e.target === pdLightbox) pdCloseLightbox(); });
+
   document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape') pdCloseAll();
+    if(e.key !== 'Escape') return;
+    if(pdLightbox.classList.contains('show')){ pdCloseLightbox(); return; }
+    pdCloseAll();
   });
 
   if(window.matchMedia){
