@@ -36,20 +36,9 @@
 
 **踩过的坑**:在 Windows + PowerShell 环境下,千万不要用 `Get-Content` / `Set-Content` 不带 `-Encoding` 参数去读写整个 `index.html` 再存回去——PowerShell 5.1 在没有 BOM 时会用系统 ANSI 代码页(中文 Windows 上是 GBK/936)去解码文件,把 UTF-8 多字节字符(页面里的 `·`、编辑器工具栏的中文文案)错误解码成别的字符,再按 UTF-8 写回去就永久损坏了(而且是有损的、字节错位的,不能简单靠一次编码转换逆向恢复,尤其是三字节的中文字符会跟后续字节错位)。改文本内容一律用 `Edit` 工具做字符串级替换,或者在 Node.js 里显式指定 `'utf8'` 编码读写;只有像"提取 base64 图片"这种纯 ASCII 操作用 PowerShell 才是安全的。真出现这种整文件编码损坏,VS Code 的本地历史(`%APPDATA%\Code\User\History\<hash>\entries.json` + 对应的 `.html` 快照)是可用的恢复手段。
 
-## 内置的可视化编辑器(重要,已经写好,不要重复造轮子)
+## 可视化编辑器(2026-08-22 已移除)
 
-页面里内置了一个类似 Figma 的所见即所得编辑器,固定在页面左上角(工具栏)和右侧(属性面板):
-
-- 点击"进入编辑模式"进入编辑态,页面里所有带 `class="ed"` 的元素都可以点击选中
-- 拖拽元素左上角的 ✥ 手柄可以自由移动位置,拖右下角手柄可以缩放
-- 双击文字元素可以直接改文案(`contenteditable`)
-- 右侧面板可以调字号、颜色、背景色、透明度、圆角
-- 支持撤销/重做(`Ctrl/Cmd+Z` / `Ctrl+Shift+Z`)
-- 支持对齐吸附参考线
-- "导出HTML" 按钮会去掉编辑器自身的界面元素,导出一份干净的静态 HTML
-- "重置" 按钮恢复到最初状态
-
-**改代码时要注意**:所有可编辑元素都要带 `class="ed"` 和 `data-type="text|image|image-bg|container"`,否则编辑器认不出来。导出逻辑里有个白名单会剔除编辑器自身的 DOM(`#edToolbar,#selOverlay,#edPanel,#guideV,#guideH,script`),新增编辑器相关的 DOM 元素记得也要加进这个剔除列表。
+页面曾经内置一个类似 Figma 的所见即所得编辑器(左上角工具栏 `#edToolbar` + 右侧属性面板 `#edPanel` + 选中框 `#selOverlay` + 吸附参考线 `#guideV`/`#guideH`,配合所有带 `class="ed" data-type="..."` 的可编辑元素、撤销重做历史栈、导出/重置按钮),用户明确表示不再需要,已经整体删除——HTML 里的工具栏/面板/覆盖层/参考线 DOM、对应的 CSS、JS 里的选中/拖拽/缩放/吸附/contenteditable/撤销重做/导出/重置逻辑,以及散落在各处内容元素上的 `class="ed"`/`data-type="..."` 标记全部清空,`editMode` 这个变量和所有 `if(editMode)` 判断也一并删掉了。**以后不要再假设页面里存在这个编辑器**,如果本文档其他地方还提到 `class="ed"`、`#edToolbar`、`#edPanel`、编辑模式相关的行为,那是历史遗留的描述,均已失效。如果之后又想要一个可视化编辑器,是全新需求,不是恢复这份旧实现(旧实现仍可在 git 历史里找到)。
 
 ## 动效
 
@@ -61,17 +50,13 @@
 ### 2. 导航文字悬浮效果
 鼠标划过导航链接(HOME/ABOUT/WORKS 等)时,文字会逐字弹跳(`waveNavText()`),同时在光标位置弹出一个扩散波纹(`spawnNavRipple()`)。
 
-两个特效在编辑模式下都会被临时禁用,避免和拖拽/选中冲突。
-
 ## Works 横幅(`.works-hero`)
 
 About 和 Coverflow 之间的整屏过渡区,只是一个纯 CSS 的横向跑马灯标题,没有 JS 逻辑:
 
 - 文案 "WORKS · PRODUCT · AI · AIGC · ARCHITECTURE" 在 `.works-marquee` 里写了两份(两个 `<span>`),靠 `@keyframes worksMarquee` 把整个 flex 容器从 `translateX(0)` 滚动到 `translateX(-50%)` 再无缝循环,视觉上就是文字不停从右往左流动
 - 字号用 `clamp(56px, 12vw, 200px)` 做响应式,屏幕越宽字越大,和参考截图里"文字几乎顶满全屏宽度"的比例保持一致
-- `body.edit-mode .works-marquee` 会把动画暂停(`animation-play-state:paused`),避免编辑模式下画面一直在跑造成干扰
 - 遵循 `prefers-reduced-motion` 关闭动画
-- 这两个 `<span>` **没有**用 `class="ed"`——原因和项目 Coverflow 的卡片一样(见下一节):transform 是持续跑动画的,和编辑器"用 left/top 冻结元素位置"的假设不兼容
 - 曾经短暂尝试过把这个 section 挪到页面最顶部(Hero 之上),后来按用户要求撤销了——它就是"Works 页面"的开头,应该紧贴在 About 之后 / Coverflow 之前,`id="works"` 也留在它自己身上不动,`z-index:1` 低于顶部 fixed 导航(`z-index:400`),不会盖住导航栏
 
 ## 项目 Coverflow(`.proj-coverflow`,2026-08-20 第五次改版为真正的单页翻转书本浏览器)
@@ -94,8 +79,6 @@ About 区下方的书本浏览器。**这一节只讲当前(第五版)架构本�
 - `prefers-reduced-motion` 用户完全不会看到 `rotateY` 转动:`projNavBy()`/拖拽路径开头就判断 `projReducedMotion`,为真时一律走 `projCrossfadeTo()` 的纯透明度淡出淡入,拖拽的 `pointermove` 里也跳过实时角度更新(只在松手时一次性判定)
 - 只有横向的滚轮/触控板手势(`|deltaX| > |deltaY|`)才会翻一页(`PROJ_WHEEL_COOLDOWN` 冷却时间);普通鼠标纵向滚轮不拦截,正常向下滚页面。方向键 `ArrowLeft`/`ArrowRight` 复用同一个 `projNavBy()`,和箭头按钮、滚轮走的是同一条离散翻页路径(区别于拖拽的连续跟手路径)
 - `projFlipBusy` 是唯一的重入锁:离散导航(箭头/滚轮/键盘)和拖拽共用这一个标志,翻页动画或 crossfade 进行中收到的新导航请求会被直接丢弃,不会排队也不会打断正在播放的动画——快速连点箭头按钮验证过,只有第一下真正生效,不会因为连点而把状态搞乱
-- 编辑模式下拖拽/点击/滚轮/键盘导航均被禁用(`if(editMode) return`);`#projSlotLeft`/`#projSlotRight`/`#projFlip` 及其子元素都**没有**用 `class="ed"`,原因和之前每一版一样——这些元素的内容/transform 由脚本持续接管,和编辑器"用 left/top 冻结元素位置"的假设不兼容
-
 ### 演变历史(仅作背景参考,不代表当前实现,除非明确要复原某个旧方案否则不要照抄)
 
 这块效果 2026-08-19~08-20 两天内改了五版,一版比一版更接近"真实翻书"的观感,每版否定上一版的原因都不一样,按时间顺序:
@@ -114,9 +97,8 @@ About 区下方的书本浏览器。**这一节只讲当前(第五版)架构本�
 Coverflow 下方的静态项目列表,按类目分组,纯 CSS 效果,没有 JS 逻辑:
 
 - 结构是 `.wg-cat`(一个类目)→ `.wg-cat-label`(类目标题,如 "PRODUCT")→ `.wg-cat-row`(两列 grid)→ 若干 `.wg-card`
-- 每张 `.wg-card` 内部是 `.wg-image`(占位块或真实封面图,`data-type="image-bg"`,换真实项目时直接改 `background`)在上、`.wg-caption`(标题 + 副标题)在下,`.wg-caption` 是普通文档流元素(`display:flex;flex-direction:column;align-items:flex-start`),`margin-top` 留出和图片的间距,左边缘天然和图片左边缘对齐,不需要额外的水平对齐处理
+- 每张 `.wg-card` 内部是 `.wg-image`(占位块或真实封面图,换真实项目时直接改 `background`)在上、`.wg-caption`(标题 + 副标题)在下,`.wg-caption` 是普通文档流元素(`display:flex;flex-direction:column;align-items:flex-start`),`margin-top` 留出和图片的间距,左边缘天然和图片左边缘对齐,不需要额外的水平对齐处理
 - **2026-08-22 之前**的版本里标题文字是用 `position:sticky` 叠在图片上方、随滚动钉住直到图片底边追上来才一起滚走(`height:0` + `transform:translateY(28px)` 让它在文档流里不占位置又能视觉下移),后来改成了当前"图片下方、左对齐"的静态布局,不再需要 sticky/height:0 这套技巧——如果以后又要做"文字钉在图片上"的效果,可以参考 git 历史里这版实现,但不代表要复原它
-- `.wg-caption-title`/`.wg-caption-sub` 目前仍然**没有**用 `class="ed"`(和 `.wg-cat-label`/`.wg-image` 不同,后两者是普通文档流元素、带了 `class="ed"` 可以正常编辑)——sticky 拿掉之后它们已经是纯 `position:static` 元素,`freezeBox()` 理论上可以正常处理,如果以后想让这两行文字也能在可视化编辑器里拖拽/改字号,直接加 `class="ed" data-type="text"` 应该就能用,只是目前还没有这么做
 - **历史踩过的坑(仅供参考,当前布局用不到 sticky 了)**:早期做 sticky 版本时,`position:sticky` 一度完全不生效,根因是全局重置里 `html` 和 `body` 都单独设了 `overflow-x:hidden`,两个祖先同时裁剪 x 轴会在 Chromium 里制造出重复的滚动容器,导致 sticky 定位的 containing block 计算错乱,已经把重复的那份删掉了;以后项目里其他地方如果要用新的 sticky 元素,记得留意这一条
 
 ## 已知限制
@@ -126,15 +108,14 @@ Coverflow 下方的静态项目列表,按类目分组,纯 CSS 效果,没有 JS �
   2. 光解决了①之后,`scroll-behavior:smooth` 和 `scroll-snap-type:y mandatory` 同时存在还会导致普通鼠标滚轮(离散的一格一格滚动,不是触控板那种连续动量滚动)在整屏切换时卡顿——每一格滚轮事件都会打断/重启浏览器正在跑的 smooth 缓动动画,和 snap 自带的吸附缓动互相打架。去掉 `scroll-behavior:smooth` 能缓解,但引出了③。
   3. 即使去掉 `scroll-behavior:smooth`,只保留纯 `scroll-snap-type:y mandatory`,普通(非动量)鼠标滚轮的单次滚轮事件的位移量通常远小于一屏高度的 50%,达不到 Chromium mandatory 吸附判断"是否前进到下一个吸附点"的阈值,于是每一格都被判定为"没滚够"而弹回原位——表现就是"鼠标停在原地不动、慢慢转滚轮,完全滚不动、上下都不行"。这是 `scroll-snap-type:mandatory` 配合非动量鼠标滚轮的已知通病,不是本项目独有的 bug,纯 CSS 方案在这个输入设备上治不好。
   
-  最终方案:`html` 上完全不设置 `scroll-snap-type`(也不设置 `scroll-behavior`),`.hero/.about/.works-hero/.proj-coverflow/.works-grid` 这五个 section 也都去掉了 `scroll-snap-align`,改成在 `document.querySelectorAll('.nav a').forEach(...)` 那段代码之后的 `wheel-driven full-page pager` 区块里,用 JS 监听全局 `wheel` 事件:纵向滚轮手势(`|deltaY|>=|deltaX|`,避免和 coverflow 的横向滚轮切卡逻辑抢事件)一律 `preventDefault()`,通过 `pagerCurrentIndex()`(比较五个 section 的 `getBoundingClientRect()`)算出当前在哪个 section,再用 `target.scrollIntoView({behavior:'smooth', block:'start'})` 精确前进/后退一个 section,`pagerLocked` + `PAGER_COOLDOWN`(850ms)在动画播放期间继续吞掉滚轮事件防止半路被原生滚动打断。`.works-grid` 因为自己是 `overflow-y:auto` 的内部滚动容器,pager 会先检查它的 `scrollTop` 是否已经到顶/到底,没到底之前纵向滚轮就直接放行给原生内部滚动处理,到底之后才会继续前进到下一个 section,再往后滚就是 `.spacer`/`.end-line` 这段没有注册进 pager 的自由滚动尾部内容,不会被拦截。这套方案对触控板的连续动量滚动、Windows 上常见的离散步进鼠标滚轮都是"一次手势正好走一屏",不依赖浏览器自己去猜阈值。点击导航栏 HOME/ABOUT/WORKS 这类内部锚点链接也复用同一套 `scrollIntoView({behavior:'smooth'})`(在 nav click 监听器里,`e.preventDefault()` 之后调用),和滚轮走的是两条独立路径但用同一个 API,行为一致。`pagerEnabled()` 只在桌面宽度(`min-width:761px`)生效,手机端(`max-width:760px`)本来就该让内容自然流动,`.works-grid` 在那个断点下也覆盖回 `height:auto;overflow-y:visible`。`.wg-caption{position:sticky;top:110px}` 的钉住效果不受影响,因为 sticky 依旧相对最近的滚动祖先 `.works-grid` 定位。**连带要注意**:`.works-grid` 是独立滚动容器,内部滚动不会触发 `window` 的 `scroll` 事件,可视化编辑器原本只监听 `window.addEventListener('scroll', ...)` 来刷新选中框(`updateOverlay()`)——已经额外给 `.works-grid` 补了一个同样的 scroll 监听器,以后再给别的 section 做同样的"内部滚动容器化"处理时记得同步加。如果以后想加新的整屏 section,记得同步把它加进 JS 里的 `pagerSections` 数组(现在硬编码在 `wheel-driven full-page pager` 那段的开头),光加 CSS 高度不会自动被 pager 识别到
-- `position:fixed` 用得比较多(工具栏、面板),在某些嵌入式 iframe 预览环境里可能显示异常,直接用浏览器打开本地文件是最稳妥的预览方式
+  最终方案:`html` 上完全不设置 `scroll-snap-type`(也不设置 `scroll-behavior`),`.hero/.about/.works-hero/.proj-coverflow/.works-grid` 这五个 section 也都去掉了 `scroll-snap-align`,改成在 `document.querySelectorAll('.nav a').forEach(...)` 那段代码之后的 `wheel-driven full-page pager` 区块里,用 JS 监听全局 `wheel` 事件:纵向滚轮手势(`|deltaY|>=|deltaX|`,避免和 coverflow 的横向滚轮切卡逻辑抢事件)一律 `preventDefault()`,通过 `pagerCurrentIndex()`(比较五个 section 的 `getBoundingClientRect()`)算出当前在哪个 section,再用 `target.scrollIntoView({behavior:'smooth', block:'start'})` 精确前进/后退一个 section,`pagerLocked` + `PAGER_COOLDOWN`(850ms)在动画播放期间继续吞掉滚轮事件防止半路被原生滚动打断。`.works-grid` 因为自己是 `overflow-y:auto` 的内部滚动容器,pager 会先检查它的 `scrollTop` 是否已经到顶/到底,没到底之前纵向滚轮就直接放行给原生内部滚动处理,到底之后才会继续前进到下一个 section,再往后滚就是 `.spacer`/`.end-line` 这段没有注册进 pager 的自由滚动尾部内容,不会被拦截。这套方案对触控板的连续动量滚动、Windows 上常见的离散步进鼠标滚轮都是"一次手势正好走一屏",不依赖浏览器自己去猜阈值。点击导航栏 HOME/ABOUT/WORKS 这类内部锚点链接也复用同一套 `scrollIntoView({behavior:'smooth'})`(在 nav click 监听器里,`e.preventDefault()` 之后调用),和滚轮走的是两条独立路径但用同一个 API,行为一致。`pagerEnabled()` 只在桌面宽度(`min-width:761px`)生效,手机端(`max-width:760px`)本来就该让内容自然流动,`.works-grid` 在那个断点下也覆盖回 `height:auto;overflow-y:visible`。`.wg-caption{position:sticky;top:110px}` 的钉住效果不受影响,因为 sticky 依旧相对最近的滚动祖先 `.works-grid` 定位。如果以后想加新的整屏 section,记得同步把它加进 JS 里的 `pagerSections` 数组(现在硬编码在 `wheel-driven full-page pager` 那段的开头),光加 CSS 高度不会自动被 pager 识别到
+- `position:fixed` 用得比较多(导航栏、灯箱、项目详情页 overlay),在某些嵌入式 iframe 预览环境里可能显示异常,直接用浏览器打开本地文件是最稳妥的预览方式
 - Works 区现在是"跑马灯横幅 + 项目 coverflow"两段(见上两节),但点击 coverflow 中心卡片打开的还是图片 lightbox,不是独立的项目详情页——coverflow 这条路径目前没有真正的 Project Detail 页面/路由,只是占位交互
-- `.works-grid` 这条路径**从 2026-08-19 起有了真正的站内项目详情页**:`.project-detail` 是一个 `position:fixed;inset:0;z-index:600` 的全屏 overlay(比 nav 的 400、proj-lightbox 的 500 都高,比 `#edToolbar` 的 9999 低),单栏长文排版类似 Medium 文章(标题/简介/正文分段配图/技术栈表格/结尾 CTA 按钮外链到线上 demo)。`.works-grid` 里的卡片如果要接入详情页,把外层容器从 `<div class="wg-card">` 换成 `<button type="button" class="wg-card" data-project="某id">`,再新建一个 `id="pd-某id"` 的 `.project-detail` 结构;JS 里的 `pdOpen(id)`/`pdCloseAll()`(在 `document.querySelectorAll('.wg-card[data-project]')` 绑定处附近)是通用的,不用为每个新项目重写。第一个案例是 `#pd-eastern-vitality`,可以照抄它的结构。**踩过的坑**:详情页顶部的返回按钮(`.pd-back`)最初放在左上角,和常驻的 `#edToolbar`(固定在 `top:16px;left:16px;z-index:9999`)重叠、被完全挡住点不到——`.project-detail` 内的任何固定/粘性定位在左上角的可交互元素都要避开这块区域,已经把 `.pd-topbar` 改成 `justify-content:flex-end`(按钮放右上角)解决;背景图/首图如果和站点的米色调背景(`--bg-a`/`--bg-b`)颜色太接近也会出现"图片其实加载成功了但看起来像没加载"的假象(见 CONTENT.md 里 Eastern Vitality 那条),排查时先用脚本检查 `getComputedStyle` 的 `background-image` 和网络请求的 `Content-Type`,不要只看视觉
-- "导出 HTML" 按钮会把 `<script>` 整个剥掉,所以导出的静态 HTML 里 coverflow 和 `.project-detail` 都会失去交互(和原来的翻书画廊一样,这是导出功能本身的既有局限,不是这次改动引入的)
+- `.works-grid` 这条路径**从 2026-08-19 起有了真正的站内项目详情页**:`.project-detail` 是一个 `position:fixed;inset:0;z-index:600` 的全屏 overlay(比 nav 的 400、proj-lightbox 的 500 都高),单栏长文排版类似 Medium 文章(标题/简介/正文分段配图/技术栈表格/结尾 CTA 按钮外链到线上 demo)。`.works-grid` 里的卡片如果要接入详情页,把外层容器从 `<div class="wg-card">` 换成 `<button type="button" class="wg-card" data-project="某id">`,再新建一个 `id="pd-某id"` 的 `.project-detail` 结构;JS 里的 `pdOpen(id)`/`pdCloseAll()`(在 `document.querySelectorAll('.wg-card[data-project]')` 绑定处附近)是通用的,不用为每个新项目重写。第一个案例是 `#pd-eastern-vitality`,可以照抄它的结构。**踩过的坑**:详情页顶部的返回按钮(`.pd-back`)最初放在左上角,和曾经常驻的编辑器工具栏(左上角、`z-index:9999`,2026-08-22 已移除)重叠、被完全挡住点不到——已经把 `.pd-topbar` 改成 `justify-content:flex-end`(按钮放右上角)解决,现在编辑器不在了但布局保留右上角没有改回去;背景图/首图如果和站点的米色调背景(`--bg-a`/`--bg-b`)颜色太接近也会出现"图片其实加载成功了但看起来像没加载"的假象(见 CONTENT.md 里 Eastern Vitality 那条),排查时先用脚本检查 `getComputedStyle` 的 `background-image` 和网络请求的 `Content-Type`,不要只看视觉
 
 ## 建议的后续开发方式
 
-- 直接用浏览器打开 `index.html` 可以立即看到效果和使用内置编辑器
+- 直接用浏览器打开 `index.html` 可以立即看到效果
 - 也可以 `npm install` 一次,然后 `npm run dev` 起本地 live-reload 服务器(`live-server`,详见 README),改完保存自动刷新浏览器;这个依赖只用于本地开发,不影响 `index.html` 单文件零依赖的性质
 - 如果要写代码级别的改动(加新 section、调整动效参数、修 bug),就在 VS Code 里用 Claude Code 改
-- 每次改完建议先本地预览确认没有破坏现有的编辑器功能,再决定是否需要更新这份 CLAUDE.md
+- 每次改完建议先本地预览确认没有破坏现有功能,再决定是否需要更新这份 CLAUDE.md

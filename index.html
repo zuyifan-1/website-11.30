@@ -39,7 +39,7 @@
     display:grid;
     grid-template-columns:1fr auto 1fr;
     align-items:center;
-    padding:26px 44px;
+    padding:19.5px 44px;
     position:fixed;
     top:0;
     left:0;
@@ -56,7 +56,7 @@
     top:0;
     left:0;
     right:0;
-    height:180px;
+    height:135px;
     pointer-events:none;
     z-index:-1;
     background:linear-gradient(to bottom, rgba(255,255,255,.14), rgba(255,255,255,0) 100%);
@@ -286,10 +286,6 @@
     padding-right:.5em;
   }
 
-  body.edit-mode .works-marquee{
-    animation-play-state:paused;
-  }
-
   @keyframes worksMarquee{
     from{ transform:translateX(0); }
     to{ transform:translateX(-50%); }
@@ -325,6 +321,8 @@
     letter-spacing:.14em;
     font-weight:500;
     color:var(--ink);
+    text-decoration:none;
+    cursor:pointer;
   }
 
   .proj-coverflow-hint{
@@ -598,7 +596,6 @@
     position:relative;
     z-index:1;
     padding:96px 40px 64px;
-    border-top:1px solid var(--hair);
     height:100vh;
     overflow-y:auto;
   }
@@ -622,6 +619,7 @@
     display:grid;
     grid-template-columns:1fr 1fr;
     gap:32px;
+    align-items:start;
   }
 
   .wg-card{
@@ -638,13 +636,12 @@
   button.wg-card{ cursor:pointer; }
 
   /* .wg-caption sits below .wg-image in normal document flow (2026-08-22),
-     left-aligned with the image's left edge. Intentionally left out of
-     class="ed" for now to match its sibling .wg-image handling. */
+     left-aligned with the image's left edge. */
   .wg-caption{
     display:flex;
     flex-direction:column;
     align-items:flex-start;
-    gap:8px;
+    gap:12px;
     margin-top:20px;
   }
 
@@ -656,10 +653,9 @@
   }
 
   .wg-caption-sub{
-    font-size:11.5px;
-    letter-spacing:.04em;
-    line-height:1.5;
-    color:var(--muted);
+    font-size:17.5px;
+    line-height:1.75;
+    color:#3a3b36;
   }
 
   .wg-image{
@@ -681,25 +677,35 @@
     background:#fff url('images/pd-is-render-01.jpg') center 22%/cover no-repeat;
   }
 
-  /* ARCHITECTURE category only (2026-08-22): 3-card bento instead of the usual
-     2-card row — two smaller cards stacked on the left, one tall portrait card
-     (the real project, Instant Shelter) on the right spanning both their height. */
-  .wg-cat-row--bento{ align-items:start; }
-  .wg-cat-row--bento .wg-col-left{
-    display:flex;
-    flex-direction:column;
-    gap:32px;
+  .wg-image--decoding-care{
+    background:#fff url('images/pd-dc-aerial-axonometric.jpg') center/cover no-repeat;
   }
-  .wg-image--tall{ height:872px; } /* = 2 * 420px card image + 32px gap between the stacked left cards */
+
+  .wg-image--field-of-play{
+    background:#fff url('images/pd-fop-aerial-axonometric.jpg') center/cover no-repeat;
+  }
+
+  .wg-image--everyday-common{
+    background:#fff url('images/pd-ec-atrium-interior.jpg') center/cover no-repeat;
+  }
+
+  .wg-image--music-string-form{
+    background:#fff url('images/pd-msf-street-elevation.jpg') center/cover no-repeat;
+  }
+
+  /* ARCHITECTURE category (2026-08-22): all cards use the taller portrait
+     image height so Decoding Care, Instant Shelter, Field of Play, Everyday Common, and
+     Music, String and Form render at equal size in the 2-column grid. */
+  .wg-image--tall{ height:872px; }
 
   @media (max-width:760px){
     .works-grid{ height:auto; overflow-y:visible; }
     .wg-cat-row{ grid-template-columns:1fr; gap:24px; }
     .wg-image{ height:280px; }
     .wg-image--tall{ height:280px; }
-    .wg-cat-row--bento .wg-col-left{ gap:24px; }
-    .wg-caption{ margin-top:14px; gap:6px; }
+    .wg-caption{ margin-top:14px; gap:8px; }
     .wg-caption-title{ font-size:16px; }
+    .wg-caption-sub{ font-size:15px; }
   }
 
   /* ============ PROJECT DETAIL OVERLAY (in-site case-study page, opened from works-grid cards) ============ */
@@ -723,15 +729,21 @@
     pointer-events:auto;
   }
 
+  /* .pd-topbar carries class="nav" too, so it inherits .nav's grid layout, padding, blur,
+     and typography wholesale (identical look to the site header) — this rule only overrides
+     the couple of properties that must differ because it lives inside a scrolling overlay
+     instead of the real viewport-fixed header. */
   .pd-topbar{
     position:sticky;
     top:0;
     z-index:2;
+  }
+
+  .pd-topbar-left{
     display:flex;
-    justify-content:flex-end;
-    padding:22px 40px;
-    backdrop-filter:blur(3px);
-    -webkit-backdrop-filter:blur(3px);
+    align-items:center;
+    gap:16px;
+    justify-self:start;
   }
 
   .pd-back{
@@ -917,30 +929,37 @@
   }
   .pd-gallery img{
     width:80%;
+    height:100%;
     margin:0 auto;
     display:block;
     border-radius:0;
     box-shadow:0 20px 50px rgba(30,30,20,.14);
+    object-fit:cover;
   }
 
   .pd-gallery--duo{ grid-template-columns:repeat(2, 1fr); }
   .pd-gallery--duo img{ width:100%; }
 
-  /* Instant Shelter only (2026-08-22): the Architecture full-bleed detail-page template.
+  /* Architecture full-bleed detail-page template (introduced 2026-08-22 for Instant Shelter,
+     reused as-is for later Architecture projects — apply the shared .pd-arch-detail class to
+     any new .project-detail that wants this treatment instead of copying these rules).
      Every figure/gallery breaks out of .pd-article's 864px reading column (same break-out
-     trick .pd-figure-wide already used, just without its 1100px cap) but stops 20mm short of
-     each viewport edge instead of running fully edge-to-edge, so there's a consistent 20mm
-     margin left and right. ID selector outranks the .pd-article/.pd-figure-wide class rules
-     above (and their breakpoint overrides) so this wins at every width without !important. */
-  #pd-instant-shelter .pd-article figure{
+     trick .pd-figure-wide already used, just without its 1100px cap — max-width:none here is
+     required for that, since width and max-width are separate properties and .pd-figure-wide's
+     max-width:1100px otherwise still applies even after this rule's width wins) but stops 20mm
+     short of each viewport edge instead of running fully edge-to-edge, so there's a consistent
+     20mm margin left and right. Class selector outranks the .pd-article/.pd-figure-wide class
+     rules above (equal specificity, declared later) so this wins at every width without !important. */
+  .pd-arch-detail .pd-article figure{
     width:calc(100vw - 40mm);
+    max-width:none;
     margin-left:50%;
     transform:translateX(-50%);
   }
   /* Duo galleries (render-01/02, chernobyl/contamination, exploded/cycle) use the same 20mm
      gutter between the two images as the outer page margin, instead of the site-wide 16px
      .pd-gallery gap. */
-  #pd-instant-shelter .pd-gallery{
+  .pd-arch-detail .pd-gallery{
     gap:20mm;
   }
   /* The opening render-01/render-02 pair: each column is exactly half the figure width (minus
@@ -949,23 +968,23 @@
      so at equal column width it renders shorter — height:100% stretches it (width unchanged,
      a single-axis scale) to match render-01's height instead of leaving the two visibly
      uneven. */
-  #pd-instant-shelter .pd-gallery--hero img{
+  .pd-arch-detail .pd-gallery--hero img{
     height:auto;
   }
-  #pd-instant-shelter .pd-gallery--hero img:nth-child(2){
+  .pd-arch-detail .pd-gallery--hero img:nth-child(2){
     height:100%;
   }
   /* Intro/heading text left-aligns with the images: same 20mm inset from the viewport edge
      (the figure's left edge), not centered in the old 864px column. Column length is 68% of
      the full figure width (a proportion borrowed from a reference layout), not tied to a
      single duo-gallery column. */
-  #pd-instant-shelter .pd-eyebrow,
-  #pd-instant-shelter .pd-title,
-  #pd-instant-shelter .pd-subtitle,
-  #pd-instant-shelter .pd-byline,
-  #pd-instant-shelter .pd-article h2,
-  #pd-instant-shelter .pd-article h3,
-  #pd-instant-shelter .pd-article p{
+  .pd-arch-detail .pd-eyebrow,
+  .pd-arch-detail .pd-title,
+  .pd-arch-detail .pd-subtitle,
+  .pd-arch-detail .pd-byline,
+  .pd-arch-detail .pd-article h2,
+  .pd-arch-detail .pd-article h3,
+  .pd-arch-detail .pd-article p{
     margin-left:calc(50% - 50vw + 20mm);
     max-width:calc((100vw - 40mm) * 0.68);
   }
@@ -974,16 +993,16 @@
     /* The 15mm/1.25x formulas above are tuned for desktop-width galleries; at phone widths
        they'd squeeze a duo image column (and the text riding on it) down to a sliver. Fall
        back to the same 16px inset the rest of .pd-article uses on mobile, full width. */
-    #pd-instant-shelter .pd-article figure{
+    .pd-arch-detail .pd-article figure{
       width:calc(100vw - 32px);
     }
-    #pd-instant-shelter .pd-eyebrow,
-    #pd-instant-shelter .pd-title,
-    #pd-instant-shelter .pd-subtitle,
-    #pd-instant-shelter .pd-byline,
-    #pd-instant-shelter .pd-article h2,
-    #pd-instant-shelter .pd-article h3,
-    #pd-instant-shelter .pd-article p{
+    .pd-arch-detail .pd-eyebrow,
+    .pd-arch-detail .pd-title,
+    .pd-arch-detail .pd-subtitle,
+    .pd-arch-detail .pd-byline,
+    .pd-arch-detail .pd-article h2,
+    .pd-arch-detail .pd-article h3,
+    .pd-arch-detail .pd-article p{
       margin-left:calc(50% - 50vw + 16px);
       max-width:calc(100vw - 32px);
     }
@@ -995,7 +1014,6 @@
   }
 
   @media (max-width:760px){
-    .pd-topbar{ padding:18px 20px; }
     .pd-article{ padding:16px 16px 100px; }
     .pd-title{ font-size:32px; }
     .pd-subtitle{ font-size:16.5px; }
@@ -1016,67 +1034,8 @@
     opacity:.6;
   }
 
-  /* ============ EDITOR CHROME ============ */
-  body.edit-mode #page .ed:hover{outline:1px dashed rgba(80,120,255,.55);outline-offset:2px;cursor:pointer;}
-  body.edit-mode #page .ed[contenteditable="true"]{cursor:text;}
-
-  #edToolbar{
-    position:fixed;top:16px;left:16px;z-index:9999;
-    background:#fff;border:1px solid #ddd;border-radius:10px;
-    box-shadow:0 6px 24px rgba(0,0,0,.12);
-    padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-    font-family:'Inter',sans-serif;font-size:12.5px;color:#222;max-width:520px;
-  }
-  #edToolbar button{
-    font-family:inherit;font-size:12px;padding:7px 12px;border-radius:7px;
-    border:1px solid #d7d7d7;background:#f7f7f7;cursor:pointer;color:#222;
-  }
-  #edToolbar button.primary{background:#2a2a2a;color:#fff;border-color:#2a2a2a;}
-  #edToolbar button:hover:not(:disabled){filter:brightness(0.96);}
-  #edToolbar button:disabled{opacity:.35;cursor:not-allowed;}
-  #edToolbar .hint{color:#888;font-size:11px;max-width:220px;line-height:1.4;}
-  #edToolbar .grp{display:flex;gap:4px;align-items:center;border-left:1px solid #eee;padding-left:8px;}
-
-  #selOverlay{
-    position:absolute;z-index:9998;pointer-events:none;
-    border:1.5px solid #4f7cff;display:none;
-  }
-  #selOverlay .handle{
-    position:absolute;width:12px;height:12px;background:#4f7cff;border:2px solid #fff;
-    border-radius:3px;pointer-events:auto;box-shadow:0 1px 3px rgba(0,0,0,.3);
-  }
-  #selOverlay .h-move{
-    top:-26px;left:-2px;width:22px;height:22px;border-radius:6px;
-    display:flex;align-items:center;justify-content:center;cursor:grab;
-    background:#4f7cff;color:#fff;font-size:12px;
-  }
-  #selOverlay .h-resize{right:-7px;bottom:-7px;cursor:nwse-resize;}
-
-  #guideV{position:absolute;top:0;width:0;border-left:1px dashed #ff4d6d;pointer-events:none;z-index:9997;display:none;}
-  #guideH{position:absolute;left:0;height:0;border-top:1px dashed #ff4d6d;pointer-events:none;z-index:9997;display:none;}
-
-  #edPanel{
-    position:fixed;top:16px;right:16px;bottom:16px;width:260px;z-index:9999;
-    background:#fff;border:1px solid #ddd;border-radius:12px;
-    box-shadow:0 6px 24px rgba(0,0,0,.14);
-    padding:16px;overflow-y:auto;display:none;
-    font-family:'Inter',sans-serif;color:#222;
-  }
-  #edPanel h3{font-size:13px;margin-bottom:12px;color:#111;}
-  #edPanel .field{margin-bottom:14px;}
-  #edPanel label{display:block;font-size:11px;color:#777;margin-bottom:5px;}
-  #edPanel input[type="range"]{width:100%;}
-  #edPanel input[type="color"]{width:100%;height:30px;border:1px solid #ddd;border-radius:6px;padding:2px;}
-  #edPanel input[type="number"]{width:100%;padding:6px 8px;border:1px solid #ddd;border-radius:6px;font-size:12px;}
-  #edPanel input[type="checkbox"]{margin-right:6px;}
-  #edPanel .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-  #edPanel .valtag{font-size:10.5px;color:#999;float:right;}
-  #edPanel hr{border:none;border-top:1px solid #eee;margin:16px 0;}
-  #edPanel .empty{color:#999;font-size:12px;line-height:1.6;}
-  #edPanel button.del{width:100%;padding:8px;border-radius:7px;border:1px solid #f2c2c2;background:#fff5f5;color:#c0392b;font-size:12px;cursor:pointer;}
-
   @media (max-width:760px){
-    .nav{padding:18px 20px;flex-wrap:wrap;gap:12px;}
+    .nav{padding:13.5px 20px;flex-wrap:wrap;gap:12px;}
     .nav .links{gap:18px;order:3;width:100%;justify-content:center;}
     .hero{grid-template-columns:1fr;min-height:auto;padding-top:20px;}
     .hero .right{grid-column:1/-1;padding:40px 20px;}
@@ -1086,107 +1045,57 @@
     .works-hero{padding-bottom:4.5vh;}
     .proj-coverflow{padding:64px 16px 48px;}
     .proj-nav-btn{display:none;}
-    #edPanel{width:220px;}
-    #edToolbar{max-width:90vw;}
   }
 </style>
 </head>
 <body>
 
-<div id="edToolbar">
-  <button id="btnToggleEdit" class="primary">进入编辑模式</button>
-  <div class="grp">
-    <button id="btnUndo" title="Ctrl+Z 撤销">↶ 撤销</button>
-    <button id="btnRedo" title="Ctrl+Shift+Z 重做">↷ 重做</button>
-  </div>
-  <div class="grp">
-    <label style="font-size:11px;color:#555;display:flex;align-items:center;gap:4px;">
-      <input type="checkbox" id="chkSnap" checked>对齐吸附
-    </label>
-  </div>
-  <div class="grp">
-    <button id="btnExport">导出 HTML</button>
-    <button id="btnReset">重置</button>
-  </div>
-  <div class="hint" id="edHint">单击选中元素可拖动/缩放，双击文字可直接编辑；拖动时会自动吸附对齐其他元素。Ctrl+Z 撤销，Ctrl+Shift+Z 重做。</div>
-</div>
-
-<div id="selOverlay">
-  <div class="handle h-move" title="拖动">✥</div>
-  <div class="handle h-resize" title="缩放"></div>
-</div>
-<div id="guideV"></div>
-<div id="guideH"></div>
-
-<div id="edPanel">
-  <h3>属性面板</h3>
-  <div id="edPanelBody"><div class="empty">在编辑模式下单击任意元素以调整它的位置、大小、颜色和字号。</div></div>
-  <hr>
-  <h3>全局设置</h3>
-  <div class="field">
-    <label>背景色 A</label>
-    <input type="color" id="gBgA" value="#d6dcd2">
-  </div>
-  <div class="field">
-    <label>背景色 B</label>
-    <input type="color" id="gBgB" value="#ecdfc4">
-  </div>
-  <div class="field">
-    <label>主文字色</label>
-    <input type="color" id="gInk" value="#1c1c1a">
-  </div>
-  <div class="field">
-    <label>分割线颜色</label>
-    <input type="color" id="gHair" value="#d0d2c9">
-  </div>
-</div>
-
 <div id="page">
   <header class="nav">
-    <div class="brand ed" data-type="text">YIFAN.ZU</div>
+    <div class="brand">YIFAN.ZU</div>
     <nav class="links">
-      <a href="#" class="ed" data-type="text">HOME</a>
-      <a href="#about" class="ed" data-type="text">ABOUT</a>
-      <a href="#works" class="ed" data-type="text">WORKS</a>
+      <a href="#">HOME</a>
+      <a href="#about">ABOUT</a>
+      <a href="#works">WORKS</a>
     </nav>
     <div class="right">
-      <a href="#" class="ed" data-type="text">LANGUAGE</a>
-      <a href="#" class="ed" data-type="text">CONTACT</a>
+      <a href="#">LANGUAGE</a>
+      <a href="#">CONTACT</a>
     </div>
   </header>
 
   <section class="hero">
     <div class="right">
-      <img class="logo-mark ed" data-type="image" src="images/logo.png" alt="YIFAN">
-      <div class="tagline ed" data-type="text">ARCHITECT · PRODUCT MANAGER · AI EXPLORER</div>
+      <img class="logo-mark" src="images/logo.png" alt="YIFAN">
+      <div class="tagline">ARCHITECT · PRODUCT MANAGER · AI EXPLORER</div>
     </div>
   </section>
 
   <section class="about" id="about">
-    <div class="photo ed" data-type="image-bg"></div>
+    <div class="photo"></div>
     <div class="col2">
       <div class="content">
-        <p class="ed" data-type="text">I am a designer transitioning from architecture into product and AI. Currently pursuing a Master of Architecture at Columbia University, I explore the intersection of design, product, and artificial intelligence.</p>
-        <p class="ed" data-type="text">My architectural background shaped the way I approach problems through users, context, and systems, while my hands-on AI projects have led me to explore how emerging technologies can become useful, intuitive products.</p>
-        <p class="ed" data-type="text">I enjoy turning ambiguous problems into tangible solutions through research, data, experimentation, and iteration. I am particularly interested in AI-native products, AIGC, multimodal interaction, and how AI can reshape the way we create and work.</p>
+        <p>I am a designer transitioning from architecture into product and AI. Currently pursuing a Master of Architecture at Columbia University, I explore the intersection of design, product, and artificial intelligence.</p>
+        <p>My architectural background shaped the way I approach problems through users, context, and systems, while my hands-on AI projects have led me to explore how emerging technologies can become useful, intuitive products.</p>
+        <p>I enjoy turning ambiguous problems into tangible solutions through research, data, experimentation, and iteration. I am particularly interested in AI-native products, AIGC, multimodal interaction, and how AI can reshape the way we create and work.</p>
       </div>
     </div>
 
-    <div class="table ed" data-type="container">
+    <div class="table">
       <div class="row head">
-        <div class="ed" data-type="text">COMPANY</div><div class="ed" data-type="text">ROLE</div><div class="ed" data-type="text">YEAR</div>
+        <div>COMPANY</div><div>ROLE</div><div>YEAR</div>
       </div>
       <div class="row">
-        <div class="ed" data-type="text">KOHN PEDERSEN FOX ASSOCIATES PC</div><div class="ed" data-type="text">DESIGN STRATEGY INTERN</div><div class="ed" data-type="text">MAY 2026 - AUG 2026</div>
+        <div>KOHN PEDERSEN FOX ASSOCIATES PC</div><div>DESIGN STRATEGY INTERN</div><div>MAY 2026 - AUG 2026</div>
       </div>
       <div class="row">
-        <div class="ed" data-type="text">PERKINS EASTMAN</div><div class="ed" data-type="text">DESIGN INTERN</div><div class="ed" data-type="text">JUN 2025 - AUG 2025</div>
+        <div>PERKINS EASTMAN</div><div>DESIGN INTERN</div><div>JUN 2025 - AUG 2025</div>
       </div>
       <div class="row">
-        <div class="ed" data-type="text">DEZHOU INSTITUTE OF ARCHITECTURAL DESIGN</div><div class="ed" data-type="text">ARCHITECTURAL INTERN</div><div class="ed" data-type="text">JUN 2022 - AUG 2022</div>
+        <div>DEZHOU INSTITUTE OF ARCHITECTURAL DESIGN</div><div>ARCHITECTURAL INTERN</div><div>JUN 2022 - AUG 2022</div>
       </div>
       <div class="row">
-        <div class="ed" data-type="text">ECADI</div><div class="ed" data-type="text">ARCHITECTURA INTERN</div><div class="ed" data-type="text">DEC 2021 - JAN 2022</div>
+        <div>ECADI</div><div>ARCHITECTURA INTERN</div><div>DEC 2021 - JAN 2022</div>
       </div>
     </div>
     <div class="about-footer-rule"></div>
@@ -1203,7 +1112,7 @@
 
   <section class="proj-coverflow">
     <div class="proj-coverflow-head">
-      <div class="proj-coverflow-title">WORKS</div>
+      <a href="#works" class="proj-coverflow-title">WORKS</a>
       <div class="proj-coverflow-hint">拖拽翻页浏览作品集</div>
     </div>
     <div class="proj-stage" id="projStage">
@@ -1237,17 +1146,17 @@
 
   <section class="works-grid" id="worksGrid">
     <div class="wg-cat">
-      <div class="wg-cat-label ed" data-type="text">PRODUCT</div>
+      <div class="wg-cat-label">PRODUCT</div>
       <div class="wg-cat-row">
         <button type="button" class="wg-card" data-project="eastern-vitality" aria-haspopup="dialog">
-          <div class="wg-image wg-image--eastern-vitality ed" data-type="image-bg"></div>
+          <div class="wg-image wg-image--eastern-vitality"></div>
           <div class="wg-caption">
             <div class="wg-caption-title">EASTERN VITALITY</div>
             <div class="wg-caption-sub">Real-time motion tracking for traditional Baduanjin practice</div>
           </div>
         </button>
         <button type="button" class="wg-card" data-project="n8n-pipeline" aria-haspopup="dialog">
-          <div class="wg-image wg-image--n8n-pipeline ed" data-type="image-bg"></div>
+          <div class="wg-image wg-image--n8n-pipeline"></div>
           <div class="wg-caption">
             <div class="wg-caption-title">AI DAILY NEWS AUTOMATION</div>
             <div class="wg-caption-sub">An n8n pipeline that turns 140+ daily RSS stories into 3 published editorial visuals</div>
@@ -1257,17 +1166,17 @@
     </div>
 
     <div class="wg-cat">
-      <div class="wg-cat-label ed" data-type="text">AIGC</div>
+      <div class="wg-cat-label">AIGC</div>
       <div class="wg-cat-row">
         <div class="wg-card">
-          <div class="wg-image ed" data-type="image-bg"></div>
+          <div class="wg-image"></div>
           <div class="wg-caption">
             <div class="wg-caption-title">AIGC</div>
             <div class="wg-caption-sub">Brand brand brand, brand</div>
           </div>
         </div>
         <div class="wg-card">
-          <div class="wg-image ed" data-type="image-bg"></div>
+          <div class="wg-image"></div>
           <div class="wg-caption">
             <div class="wg-caption-title">AIGC</div>
             <div class="wg-caption-sub">Brand brand brand, brand</div>
@@ -1277,29 +1186,41 @@
     </div>
 
     <div class="wg-cat">
-      <div class="wg-cat-label ed" data-type="text">ARCHITECTURE</div>
-      <div class="wg-cat-row wg-cat-row--bento">
-        <div class="wg-col-left">
-          <div class="wg-card">
-            <div class="wg-image ed" data-type="image-bg"></div>
-            <div class="wg-caption">
-              <div class="wg-caption-title">ARCHITECTURE</div>
-              <div class="wg-caption-sub">Brand brand brand, brand</div>
-            </div>
+      <div class="wg-cat-label">ARCHITECTURE</div>
+      <div class="wg-cat-row">
+        <button type="button" class="wg-card" data-project="decoding-care" aria-haspopup="dialog">
+          <div class="wg-image wg-image--decoding-care wg-image--tall"></div>
+          <div class="wg-caption">
+            <div class="wg-caption-title">DECODING CARE</div>
+            <div class="wg-caption-sub">A transparent medical system that undermines the gate between doctors and patients</div>
           </div>
-          <div class="wg-card">
-            <div class="wg-image ed" data-type="image-bg"></div>
-            <div class="wg-caption">
-              <div class="wg-caption-title">ARCHITECTURE</div>
-              <div class="wg-caption-sub">Brand brand brand, brand</div>
-            </div>
-          </div>
-        </div>
+        </button>
         <button type="button" class="wg-card" data-project="instant-shelter" aria-haspopup="dialog">
-          <div class="wg-image wg-image--instant-shelter wg-image--tall ed" data-type="image-bg"></div>
+          <div class="wg-image wg-image--instant-shelter wg-image--tall"></div>
           <div class="wg-caption">
             <div class="wg-caption-title">INSTANT SHELTER</div>
             <div class="wg-caption-sub">A mobile, modular balloon infrastructure for emergency response above Manhattan</div>
+          </div>
+        </button>
+        <button type="button" class="wg-card" data-project="field-of-play" aria-haspopup="dialog">
+          <div class="wg-image wg-image--field-of-play wg-image--tall"></div>
+          <div class="wg-caption">
+            <div class="wg-caption-title">FIELD OF PLAY</div>
+            <div class="wg-caption-sub">A seasonal architecture of algae production and exhibition on Lake Ronkonkoma</div>
+          </div>
+        </button>
+        <button type="button" class="wg-card" data-project="everyday-common" aria-haspopup="dialog">
+          <div class="wg-image wg-image--everyday-common wg-image--tall"></div>
+          <div class="wg-caption">
+            <div class="wg-caption-title">EVERYDAY COMMON</div>
+            <div class="wg-caption-sub">Living, belonging, and collective space in Loisaida</div>
+          </div>
+        </button>
+        <button type="button" class="wg-card" data-project="music-string-form" aria-haspopup="dialog">
+          <div class="wg-image wg-image--music-string-form wg-image--tall"></div>
+          <div class="wg-caption">
+            <div class="wg-caption-title">MUSIC, STRING AND FORM</div>
+            <div class="wg-caption-sub">A jazz club and 24-hour community center in Birkenhead, drawn from the strings of a guitar and the beat of a drum</div>
           </div>
         </button>
       </div>
@@ -1307,8 +1228,20 @@
   </section>
 
   <div class="project-detail" id="pd-eastern-vitality" aria-hidden="true">
-    <div class="pd-topbar">
-      <button type="button" class="pd-back" data-pd-close aria-label="Back to Works">&larr; Back</button>
+    <div class="pd-topbar nav">
+      <div class="pd-topbar-left">
+        <button type="button" class="pd-back" data-pd-close aria-label="Back to Works">&larr; Back</button>
+        <div class="brand">YIFAN.ZU</div>
+      </div>
+      <nav class="links">
+        <a href="#">HOME</a>
+        <a href="#about">ABOUT</a>
+        <a href="#works">WORKS</a>
+      </nav>
+      <div class="right">
+        <a href="#">LANGUAGE</a>
+        <a href="#">CONTACT</a>
+      </div>
     </div>
     <article class="pd-article">
       <div class="pd-eyebrow">Product &middot; Case Study</div>
@@ -1458,8 +1391,20 @@
   </div>
 
   <div class="project-detail" id="pd-n8n-pipeline" aria-hidden="true">
-    <div class="pd-topbar">
-      <button type="button" class="pd-back" data-pd-close aria-label="Back to Works">&larr; Back</button>
+    <div class="pd-topbar nav">
+      <div class="pd-topbar-left">
+        <button type="button" class="pd-back" data-pd-close aria-label="Back to Works">&larr; Back</button>
+        <div class="brand">YIFAN.ZU</div>
+      </div>
+      <nav class="links">
+        <a href="#">HOME</a>
+        <a href="#about">ABOUT</a>
+        <a href="#works">WORKS</a>
+      </nav>
+      <div class="right">
+        <a href="#">LANGUAGE</a>
+        <a href="#">CONTACT</a>
+      </div>
     </div>
     <article class="pd-article">
       <div class="pd-eyebrow">Product &middot; AI Workflow Automation</div>
@@ -1628,9 +1573,21 @@
     </article>
   </div>
 
-  <div class="project-detail" id="pd-instant-shelter" aria-hidden="true">
-    <div class="pd-topbar">
-      <button type="button" class="pd-back" data-pd-close aria-label="Back to Works">&larr; Back</button>
+  <div class="project-detail pd-arch-detail" id="pd-instant-shelter" aria-hidden="true">
+    <div class="pd-topbar nav">
+      <div class="pd-topbar-left">
+        <button type="button" class="pd-back" data-pd-close aria-label="Back to Works">&larr; Back</button>
+        <div class="brand">YIFAN.ZU</div>
+      </div>
+      <nav class="links">
+        <a href="#">HOME</a>
+        <a href="#about">ABOUT</a>
+        <a href="#works">WORKS</a>
+      </nav>
+      <div class="right">
+        <a href="#">LANGUAGE</a>
+        <a href="#">CONTACT</a>
+      </div>
     </div>
     <article class="pd-article">
       <div class="pd-eyebrow">Architecture &middot; Studio Project</div>
@@ -1684,8 +1641,395 @@
         <figcaption>System Components and the Detect &middot; Deploy &middot; Operate &middot; Depart Cycle</figcaption>
       </figure>
 
-      <h2>Conclusion</h2>
       <p>Rather than proposing another permanent layer of urban infrastructure, Instant Shelter imagines resilience as something mobile, distributed, and temporary&mdash;an architecture that appears only when the city can no longer support itself, and leaves once its role is complete.</p>
+    </article>
+  </div>
+
+  <div class="project-detail pd-arch-detail" id="pd-decoding-care" aria-hidden="true">
+    <div class="pd-topbar nav">
+      <div class="pd-topbar-left">
+        <button type="button" class="pd-back" data-pd-close aria-label="Back to Works">&larr; Back</button>
+        <div class="brand">YIFAN.ZU</div>
+      </div>
+      <nav class="links">
+        <a href="#">HOME</a>
+        <a href="#about">ABOUT</a>
+        <a href="#works">WORKS</a>
+      </nav>
+      <div class="right">
+        <a href="#">LANGUAGE</a>
+        <a href="#">CONTACT</a>
+      </div>
+    </div>
+    <article class="pd-article">
+      <div class="pd-eyebrow">Architecture &middot; Studio Project</div>
+      <h1 class="pd-title">Decoding Care</h1>
+      <p class="pd-subtitle">A transparent and participatory medical environment that undermines the gate between doctors and patients &mdash; making diagnosis, knowledge, and decision-making visible and shared.</p>
+      <div class="pd-byline">By Yifan Zu &middot; Columbia University, March Studio 1, Winter 2024 &middot; New York, U.S. &middot; Individual Work &middot; Instructor Virginia Black</div>
+
+      <figure>
+        <img src="images/pd-dc-aerial-axonometric.jpg" alt="Tall aerial axonometric illustration of the medical building as an elongated site strip, with an elevated circulation loop threading past circular lab pods, clinics, and public gathering spaces in orange, pink, and blue">
+      </figure>
+
+      <p><em>Decoding Care</em> proposes a transparent and participatory medical environment that challenges the traditional hierarchy between doctors and patients. By making diagnostic procedures, medical knowledge, and decision-making more visible and accessible, the project uses architecture to break down institutional barriers and transform healthcare from a closed system into a shared process of understanding, discussion, and care.</p>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-dc-plan-section-elevation.jpg" alt="Site plan, roof plan, and building elevation and section drawings showing a chain of faceted lab and clinic pavilions strung along an elevated circulation loop, color-coded in terracotta and blue">
+        <figcaption>Plan, Section, Elevation</figcaption>
+      </figure>
+
+      <h2>Undermining the Gate</h2>
+      <p>The modern medical system, despite continuous technological advancement, often reinforces institutional hierarchies that limit patient agency. Standardized procedures, restricted access to medical knowledge, and highly specialized diagnostic processes can make healthcare difficult to understand from the patient&rsquo;s perspective. As a result, patients are often positioned as passive recipients of treatment rather than active participants in decisions about their own bodies and care.</p>
+      <p><em>Decoding Care</em> questions this imbalance by asking how architecture might make medical knowledge, procedures, and decision-making more transparent. The project introduces the idea of &ldquo;undermining the gate&rdquo;&mdash;breaking down the physical and institutional barriers that traditionally separate doctors, laboratories, diagnostic technologies, and patients.</p>
+
+      <figure>
+        <div class="pd-gallery">
+          <img src="images/pd-dc-loop-view-a.jpg" alt="Axonometric view of circular lab pods with pink roofs connected by an elevated walkway, with terracotta and glass volumes below">
+          <img src="images/pd-dc-loop-view-b.jpg" alt="Axonometric view of two pink circular lab pods beside a wooden ramp and terracotta pavilion along the elevated walkway">
+          <img src="images/pd-dc-loop-view-c.jpg" alt="Axonometric view of the elevated walkway sloping down past pink lab pods toward a red glass-walled pavilion, with figures walking and pausing along the ramp">
+        </div>
+        <figcaption>Elevated Circulation Loop</figcaption>
+      </figure>
+
+      <h2>Visible Diagnosis, Shared Learning</h2>
+      <p>Rather than concealing medical processes behind closed rooms and restricted corridors, the architectural system deliberately exposes them. An elevated circulation route allows diagnostic procedures and laboratory activities to become visible, while public-facing spaces create opportunities for patients to observe, learn, and engage with the processes that shape their treatment. Medical education is therefore integrated into the spatial experience of the building, transforming diagnosis from an invisible professional procedure into something that can be understood and discussed.</p>
+
+      <h2>Beyond the One-to-One Model</h2>
+      <p>The project also challenges the conventional one-to-one relationship between doctor and patient. By bringing together multiple specialists, diagnostic resources, and shared spaces for discussion, treatment becomes a more collaborative process. Patients are given greater access to information and multiple perspectives before decisions are made.</p>
+
+      <figure>
+        <div class="pd-gallery pd-gallery--duo">
+          <img src="images/pd-dc-lab-area.jpg" alt="Interior view of a daylit lab area with rows of tables and stools beneath a curved glazed wall and timber columns, seen from an elevated walkway">
+          <img src="images/pd-dc-learning-space.jpg" alt="Interior view of a curved terracotta-walled gathering space with a reception desk, seated and standing figures in conversation, and a long clerestory window admitting warm light">
+        </div>
+        <figcaption>Lab Area &middot; Learning Space</figcaption>
+      </figure>
+
+      <p>Ultimately, <em>Decoding Care</em> proposes healthcare architecture not simply as a container for treatment, but as an interface between medical expertise and public understanding. Through visibility, accessibility, and shared knowledge, the project seeks to rebalance the relationship between medical professionals and patients, allowing care to become a process of participation rather than passive reception.</p>
+    </article>
+  </div>
+
+  <div class="project-detail pd-arch-detail" id="pd-field-of-play" aria-hidden="true">
+    <div class="pd-topbar nav">
+      <div class="pd-topbar-left">
+        <button type="button" class="pd-back" data-pd-close aria-label="Back to Works">&larr; Back</button>
+        <div class="brand">YIFAN.ZU</div>
+      </div>
+      <nav class="links">
+        <a href="#">HOME</a>
+        <a href="#about">ABOUT</a>
+        <a href="#works">WORKS</a>
+      </nav>
+      <div class="right">
+        <a href="#">LANGUAGE</a>
+        <a href="#">CONTACT</a>
+      </div>
+    </div>
+    <article class="pd-article">
+      <div class="pd-eyebrow">Architecture &middot; Studio Project</div>
+      <h1 class="pd-title">Field of Play</h1>
+      <p class="pd-subtitle">A seasonal architecture of algae production and exhibition &mdash; operating in dynamic connection with the ecological and social rhythms of Lake Ronkonkoma.</p>
+      <div class="pd-byline">By Yifan Zu &middot; Architecture Studio Project</div>
+
+      <figure>
+        <img src="images/pd-fop-aerial-axonometric.jpg" alt="Aerial axonometric illustration of a cloud-shaped, multi-level algae research and exhibition building extending into a lake, with green planted rooftops, a dock, sailboats, and pedestrian paths through surrounding parkland">
+      </figure>
+
+      <p><em>Field of Play</em> proposes a seasonal architecture that operates in dynamic connection with its social and ecological context. Conceived as a &ldquo;field of play,&rdquo; the project harvests, transforms, and exhibits algae biomaterial while creating spaces for education, recreation, and public engagement.</p>
+
+      <p>Rather than functioning as a static architectural object, the project behaves as a living and adaptive system, with its program, spatial configuration, and material production changing in response to seasonal algae blooming cycles. Human activity is positioned not as external to nature, but as part of an evolving ecological process. Through this relationship, architecture becomes an emergent condition shaped by biological rhythms, seasonal transformation, and cultural practices.</p>
+
+      <h2>Site: Reading Lake Ronkonkoma as an Ecological and Social Field</h2>
+      <p>The project begins by understanding Lake Ronkonkoma as both an ecological system and a social field. Historically, the lake functioned as an active recreational landscape for surrounding communities, but today it faces declining public use alongside increasing ecological fragility.</p>
+      <p>Analysis of the watershed reveals that the lake is connected to a much larger hydrological system in which environmental impacts accumulate across the surrounding territory. Residential septic systems contribute significantly to nutrient pollution as wastewater travels through groundwater and eventually enters the lake. Stormwater infrastructure&mdash;including catch basins, culverts, and recharge basins&mdash;attempts to control sediment and pollutant runoff, but its effectiveness depends on continuous maintenance and coordination.</p>
+      <p>These environmental pressures, combined with reduced recreational activity and uneven landscape management, have contributed to declining water quality and weakened the relationship between the lake and its surrounding communities.</p>
+      <p>Rather than identifying a single cause, the project understands the lake&rsquo;s condition as the result of interconnected relationships between ecological processes, infrastructure, and human behavior. The proposal therefore seeks to restore public engagement while making these environmental relationships visible and participatory.</p>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-fop-site-analysis-map.jpg" alt="Site analysis map of Lake Ronkonkoma showing watershed boundaries, groundwater contributing areas, stormwater infrastructure, nitrogen and phosphorus concentration points, and public recreational activity around the lake">
+        <figcaption>Site Analysis</figcaption>
+      </figure>
+
+      <h2>Design Strategy: From Ecological Excess to Architectural Resource</h2>
+      <p>The project transforms excess algae harvested from the lake into a new biomaterial, turning an ecological problem into a productive architectural resource. Harvested algae is processed and fabricated into flexible wall components that become part of the architecture itself.</p>
+      <p>Production, exhibition, education, and recreation are integrated into one system, allowing visitors to observe how algae moves from the lake through harvesting, processing, fabrication, and eventually architectural application.</p>
+      <p>To reduce ecological disturbance, parts of the project are designed as floating barges positioned along the shoreline, allowing the architecture to engage directly with the water while avoiding invasive construction on the lakebed.</p>
+      <p>The field is conceived as a dynamic and scalable system rather than a site-specific object. A modular S&ndash;M&ndash;L framework allows the prototype to respond to different lake sizes, ecological conditions, algae concentrations, and levels of public activity. Production equipment is designed to remain mobile and transferable, allowing the system to be deployed at other lakes experiencing similar algae overgrowth.</p>
+      <p>Spatially, the project is organized through two overlapping grids. A 6 &times; 6 m structural grid defines permanent infrastructure and primary spaces, while a finer 3 &times; 3 m grid supports adaptable algae wall systems and temporary elements. This relationship between fixed and flexible components allows the architecture to expand, contract, and reorganize as ecological and social conditions change over time.</p>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-fop-design-strategy-diagram.jpg" alt="Diagram showing the seasonal design typology of summer production spaces and winter public spaces alongside an eight-step adaptive strategy for harvesting, drying, filtering, grinding, purifying, and fabricating algae biomaterial, with a map of comparable lakes for a scalable S-M-L system">
+        <figcaption>Design Strategy &amp; Adaptive Strategy</figcaption>
+      </figure>
+
+      <figure>
+        <div class="pd-gallery pd-gallery--duo">
+          <img src="images/pd-fop-ground-floor-plan.jpg" alt="Ground floor plan showing five cloud-shaped pavilions for fabrication, grinding, filtration, purification, and collection arranged along the shoreline within a wooded site">
+          <img src="images/pd-fop-upper-floor-plan.jpg" alt="Upper floor plan showing the same cluster of cloud-shaped pavilions connected by curving corridors and shaded outdoor terraces above the ground-floor production spaces">
+        </div>
+        <figcaption>Ground Floor Plan &middot; Upper Floor Plan</figcaption>
+      </figure>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-fop-section.jpg" alt="Building section showing three stacked levels of production, gathering, and rooftop terrace spaces connected by ramps and columns, with a pink sky and surrounding trees">
+        <figcaption>Section</figcaption>
+      </figure>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-fop-elevation.jpg" alt="Building elevation showing stacked curved floor plates supported on slender columns, with rooftop terraces, ramps down to the shoreline, and people gardening and walking along the water's edge">
+        <figcaption>Elevation</figcaption>
+      </figure>
+
+      <p>The architecture operates according to the seasonal cycle of algae growth, shifting between two primary modes: production during periods of intense algae bloom and public occupation during periods of ecological recovery.</p>
+
+      <h2>Summer &amp; Autumn &mdash; Bloom Period</h2>
+      <p>During peak algae bloom, the architecture becomes an active production landscape. Algae is collected by harvesting boats and transported to temporary storage pavilions before entering the main processing facility. It moves through a sequence of drying, filtration, grinding, purification, and fabrication, eventually becoming biomaterial components used throughout the project.</p>
+      <p>Rather than hiding these processes, the architecture exposes them to visitors. Production becomes part of the public experience, transforming the building into a visible ecological machine. Flexible algae-based interior walls respond to changing production demands, while temporary shading structures extend into outdoor cafés and gathering areas, allowing industrial and recreational activities to coexist.</p>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-fop-bloom-period-interior.jpg" alt="Interior view during the bloom period showing a timber-framed algae processing and display structure with green material panels and communal tables, beneath a curved ramp and skylight above">
+        <figcaption>Bloom Period</figcaption>
+      </figure>
+
+      <h2>Winter &amp; Spring &mdash; Recovery Period</h2>
+      <p>As algae levels decrease during winter and spring, production gradually slows and the architecture transitions into a more open public and educational environment. Spaces previously dedicated to processing become exhibition areas, learning spaces, workshops, and community gathering places. Visitors can explore the ecological conditions of Lake Ronkonkoma while learning how harvested algae can be transformed into architectural material.</p>
+      <p>Algae-processing structures also become interactive installations, allowing visitors to touch, handle, observe, and participate in different stages of material transformation. Through direct interaction, ecological processes that are normally invisible become tangible and understandable.</p>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-fop-recovery-period-interior.jpg" alt="Interior view during the recovery period showing the same timber-framed structure reconfigured as a lounge and gathering space with armchairs, a rug, and a child playing, beneath the curved ramp above">
+        <figcaption>Recovery Period</figcaption>
+      </figure>
+
+      <p>Through this continuous seasonal transformation, <em>Field of Play</em> reframes environmental remediation as a shared cultural and spatial experience. Instead of treating algae solely as waste to be removed, the project turns ecological excess into material production, public knowledge, and collective activity.</p>
+      <p>Architecture therefore becomes neither permanently fixed nor independent from its environment, but a seasonal infrastructure capable of changing with the ecological rhythms of the lake.</p>
+    </article>
+  </div>
+
+  <div class="project-detail pd-arch-detail" id="pd-everyday-common" aria-hidden="true">
+    <div class="pd-topbar nav">
+      <div class="pd-topbar-left">
+        <button type="button" class="pd-back" data-pd-close aria-label="Back to Works">&larr; Back</button>
+        <div class="brand">YIFAN.ZU</div>
+      </div>
+      <nav class="links">
+        <a href="#">HOME</a>
+        <a href="#about">ABOUT</a>
+        <a href="#works">WORKS</a>
+      </nav>
+      <div class="right">
+        <a href="#">LANGUAGE</a>
+        <a href="#">CONTACT</a>
+      </div>
+    </div>
+    <article class="pd-article">
+      <div class="pd-eyebrow">Architecture &middot; Studio Project</div>
+      <h1 class="pd-title">Everyday Common</h1>
+      <p class="pd-subtitle">Living, belonging, and collective space in Loisaida &mdash; an adaptive reuse of four Lower East Side buildings that reimagines home as a shared, democratic commons.</p>
+      <div class="pd-byline">By Yifan Zu &middot; Architecture Studio Project</div>
+
+      <figure>
+        <img src="images/pd-ec-courtyard-garden-render.jpg" alt="Rendering of a rooftop courtyard garden with a planted trellis structure, greenhouse-like frame, and a children's play area with a slide, seesaw, and sandbox, surrounded by residential buildings">
+      </figure>
+
+      <p><em>Everyday Common</em> explores how architecture can cultivate collective identity and a sense of belonging through shared space. Rooted in Loisaida&rsquo;s long history of self-built community spaces, cultural festivals, environmental activism, and collective living, the project understands home not simply as physical shelter, but as a social and emotional commons.</p>
+
+      <p>Drawing from the everyday movement of residents&mdash;from private rooms to shared backyards, sidewalks, neighborhood streets, and public parks&mdash;the project focuses on the gradual transitions between individual and collective life. Rather than separating public and private space through rigid boundaries, the architecture creates a series of overlapping conditions where daily routines, social encounters, and cultural activities can naturally coexist.</p>
+
+      <h2>Context: Community Life in Loisaida</h2>
+      <p>The project begins by examining how residents of Loisaida have historically built and sustained their own community through shared cultural and spatial practices.</p>
+      <p>Community gardens, festivals, performances, theaters, street activities, and neighborhood organizations have long operated as forms of collective infrastructure. These spaces are not simply recreational amenities; they preserve cultural memory, encourage social exchange, and allow residents to actively participate in shaping their neighborhood.</p>
+
+      <figure>
+        <div class="pd-gallery pd-gallery--duo">
+          <img src="images/pd-ec-context-axonometric-a.jpg" alt="Colorful axonometric map of Loisaida Avenue showing La Plaza Cultural and neighboring community garden blocks framed by residential buildings and tree-lined streets">
+          <img src="images/pd-ec-context-axonometric-b.jpg" alt="Zoomed-in colorful axonometric map of La Plaza Cultural, showing garden paths, seating areas, and surrounding buildings along Loisaida Avenue">
+        </div>
+        <figcaption>Site Axonometric &middot; Loisaida Avenue &amp; La Plaza Cultural</figcaption>
+      </figure>
+
+      <p>On Loisaida Avenue, festivals and performances temporarily transform the street into a collective cultural space. Community spaces such as La Plaza Cultural similarly support performances, environmental education, meetings, gardening, and neighborhood activities, demonstrating how urban space can be produced through participation and self-management.</p>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-ec-community-life-collage.jpg" alt="Collage poster showing an aerial view of a green park bordered by colorful residential blocks, surrounded by photographs of neighborhood gatherings, performances, and street life in Loisaida">
+        <figcaption>Community Life in Loisaida</figcaption>
+      </figure>
+
+      <p>At the neighborhood scale, we traced the everyday journey of residents from the most private spaces of the home toward increasingly shared environments: bedroom &rarr; living space &rarr; backyard &rarr; sidewalk &rarr; street &rarr; Tompkins Square Park.</p>
+      <p>This gradual spatial expansion acts almost like a form of urban &ldquo;breathing,&rdquo; where degrees of openness and social engagement continuously shift. The vitality of Loisaida therefore emerges not from a strict separation between public and private life, but from the fluid transitions connecting them.</p>
+      <p>Historical examples such as Loisaida&rsquo;s solar wall and urban windmill reveal another dimension of the neighborhood&rsquo;s collective culture. Emerging from traditions of environmental activism and self-help, these projects were not simply technological experiments. They represented the ability of local communities to imagine and construct alternative urban futures through shared labor, knowledge, and creativity.</p>
+      <p>These precedents encouraged us to reconsider architecture not only as shelter, but as a framework through which collective identity can be produced and sustained.</p>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-ec-homeplace-axonometric.jpg" alt="Red-line axonometric cutaway drawing of the housing building, revealing interior circulation, rooftop garden, and layered residential and shared spaces">
+      </figure>
+
+      <figure>
+        <div class="pd-gallery pd-gallery--duo">
+          <img src="images/pd-ec-model-photo-a.jpg" alt="Photograph of a hand placing a white and terracotta physical model of the housing building onto a site model with red furniture pieces and bare winter trees, against a black background">
+          <img src="images/pd-ec-model-photo-b.jpg" alt="Aerial photograph of the completed physical model, showing the white building volume surrounded by red site furniture, trees, and pedestrian pathways on a white site base">
+        </div>
+        <figcaption>Physical Model</figcaption>
+      </figure>
+
+      <p>Homeplace can be understood as a site of resistance, self-awareness, autonomy, and communal belonging, where individuals express their identities while participating in a larger social structure. Through everyday objects, routines, meals, conversations, and shared activities, the home accumulates collective memory and becomes not only a physical shelter, but also an emotional and cultural space that shapes how people understand themselves and their relationships with others.</p>
+
+      <figure class="pd-figure-half">
+        <img src="images/pd-ec-atrium-interior.jpg" alt="Interior view of a shared courtyard atrium with laundry lines, potted plants, and residents' balconies wrapped in white steel-framed glazing, with a small garden, table, and chairs below">
+      </figure>
+
+      <p>The project develops the idea of the Common: a living environment that is shared, democratic, and collectively produced.</p>
+      <p>Home is understood not simply as a collection of private rooms, but as a space where everyday routines contribute to identity, memory, and community. By sharing kitchens, living rooms, gardens, circulation spaces, and everyday objects, residents repeatedly encounter one another through ordinary activities.</p>
+      <p>These small interactions gradually create emotional connections and a sense of collective identity.</p>
+      <p>Rather than forcing community through large formal gathering spaces, <em>Everyday Common</em> focuses on the architecture of everyday encounters&mdash;spaces where living together becomes part of daily life.</p>
+
+      <h2>Adaptive Reuse &amp; Plans</h2>
+      <p>The project is an adaptive reuse of four existing buildings, retaining the original load-bearing masonry walls and timber joists while introducing a new spatial framework for collective living.</p>
+      <p>Instead of maintaining four isolated residential buildings, the proposal connects them into a more cohesive architectural system. This reduces spatial fragmentation and creates more opportunities for residents to meet, share resources, and develop relationships across the community.</p>
+
+      <figure>
+        <div class="pd-gallery pd-gallery--duo">
+          <img src="images/pd-ec-cellar-plan.jpg" alt="Cellar floor plan showing a flexible open space with movable partitions, seating clusters, staircases, and planted areas running through the four connected buildings">
+          <img src="images/pd-ec-ground-floor-plan.jpg" alt="Ground floor plan showing residential units, a central atrium with a spiral stair, shared living rooms, and garden courtyards connecting the four buildings">
+        </div>
+        <figcaption>Cellar Plan &middot; Ground Floor Plan</figcaption>
+      </figure>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-ec-section.jpg" alt="Building section showing stacked residential floors, an atrium with circulation stairs, a ground-floor cafe with arched openings, and rooftop volumes above street-level storefronts">
+        <figcaption>Section</figcaption>
+      </figure>
+
+      <p>The housing is organized into four living clusters, each centered around a shared communal space and atrium. These atriums bring daylight into the building while connecting residential units, shared living rooms, gardens, and larger collective programs. The arrangement creates a gradual transition from private bedrooms to communal spaces, allowing residents to choose their level of interaction. Shared living rooms support everyday activities such as cooking, eating, working, and socializing, while also functioning as flexible buffers between individual and collective life.</p>
+
+      <figure>
+        <div class="pd-gallery pd-gallery--duo">
+          <img src="images/pd-ec-zoom-in-plan.jpg" alt="Detailed zoom-in plan of one residential cluster showing bedrooms arranged around a shared living room, kitchen, and planted atrium at the center">
+          <img src="images/pd-ec-typical-plan.jpg" alt="Typical upper floor plan showing four residential clusters arranged around shared atriums, circulation cores, and garden terraces, connected into a single building system">
+        </div>
+        <figcaption>Zoom-In Plan &middot; Typical Plan</figcaption>
+      </figure>
+
+      <p>The atriums connect residential clusters to communal programs below and gardens above. Flexible cellar spaces support recording, theater, workshops, performances, and gatherings, while movable partitions adapt to changing needs. The rooftop garden extends this shared network through gardening, conversation, recreation, and informal events. Within the residences, bedrooms remain private as kitchens, living rooms, circulation spaces, and gardens open toward the common. Through everyday activities, the Common becomes an ongoing part of daily life.</p>
+
+      <figure>
+        <div class="pd-gallery pd-gallery--duo">
+          <img src="images/pd-ec-street-elevation.jpg" alt="Street-level rendering of the building's greenhouse-like glazed facade with climbing plants, set beside existing brick residential buildings with fire escapes, a tree-lined sidewalk, and passersby">
+          <img src="images/pd-ec-aerial-axonometric.jpg" alt="Line-drawn aerial axonometric of the brick housing building within its city block, showing the rooftop garden, courtyard, and surrounding neighborhood buildings and streets">
+        </div>
+        <figcaption>Street View &middot; Aerial Axonometric</figcaption>
+      </figure>
+
+      <p><em>Everyday Common</em> ultimately proposes housing not simply as a collection of individual units, but as an infrastructure for belonging. By connecting domestic routines, shared spaces, cultural programs, gardens, and collective memory, the project transforms home into a place where individual identity and communal life can coexist.</p>
+      <p>Rather than defining community as a fixed architectural program, the project understands it as something continuously made and remade through living together, sharing space, and participating in everyday life.</p>
+    </article>
+  </div>
+
+  <div class="project-detail pd-arch-detail" id="pd-music-string-form" aria-hidden="true">
+    <div class="pd-topbar nav">
+      <div class="pd-topbar-left">
+        <button type="button" class="pd-back" data-pd-close aria-label="Back to Works">&larr; Back</button>
+        <div class="brand">YIFAN.ZU</div>
+      </div>
+      <nav class="links">
+        <a href="#">HOME</a>
+        <a href="#about">ABOUT</a>
+        <a href="#works">WORKS</a>
+      </nav>
+      <div class="right">
+        <a href="#">LANGUAGE</a>
+        <a href="#">CONTACT</a>
+      </div>
+    </div>
+    <article class="pd-article">
+      <div class="pd-eyebrow">Architecture &middot; Studio Project</div>
+      <h1 class="pd-title">Music, String and Form</h1>
+      <p class="pd-subtitle">Music, community, and urban revitalization in Birkenhead &mdash; a jazz club and 24-hour cultural center where the geometry of guitar strings and drum rhythms becomes the architecture itself.</p>
+      <div class="pd-byline">By Yifan Zu &middot; University of Liverpool, Spring 2023 Studio &middot; MIES or MILES: Aural Architecture &mdash; The Birkenhead Jazz Festival &middot; Instructor Ronny Ford</div>
+
+      <figure>
+        <img src="images/pd-msf-street-elevation.jpg" alt="Street-level render of a curved stone-clad jazz club building with a bronze mullion glass facade, a cylindrical rooftop volume, and pedestrians gathering beneath a cantilevered canopy at the entrance">
+      </figure>
+
+      <p>This project proposes a jazz club and community cultural center as a catalyst for the revitalization of Birkenhead. Responding to the decline of the surrounding area, the project uses music not only as a program, but also as a conceptual and spatial framework for architectural design.</p>
+
+      <p>Drawing inspiration from musical fragments &mdash; the geometry of guitar strings, drum rhythms, repetition, and variation &mdash; the design translates these ideas into the organization of the plan, circulation, fa&ccedil;ade, and spatial sequence. Architecture is conceived almost as a musical composition, formed through changing rhythms, pauses, connections, and moments of intensity.</p>
+
+      <p>Rather than designing an isolated music venue, the project seeks to create an open urban living room, where music, education, performance, and everyday community life can overlap.</p>
+
+      <h2>Site &amp; Concept Development</h2>
+      <p>The proposal redevelops an underused urban site, including an abandoned parking area, as a network of public, transitional, and gathering spaces. By extending these spaces through the ground floor, the project creates a porous relationship between the building and the city, encouraging interaction among residents, visitors, students, and performers. The jazz club therefore becomes part of the neighborhood&rsquo;s everyday social infrastructure rather than a venue used only during performances.</p>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-msf-site-context-board.jpg" alt="Full board showing the Birkenhead site context collage and community survey at top, a row of nine small site-analysis diagrams below, and three boards along the bottom (Edge of Desolation, Fragment Collage Creative Reconstruction, and Concept of String), all as they appeared together on the original presentation board">
+        <figcaption>Site Context &amp; Community Survey &middot; Site Analysis Diagrams &middot; Edge of Desolation &middot; Fragment Collage: Creative Reconstruction &middot; Concept of String</figcaption>
+      </figure>
+
+      <figure>
+        <div class="pd-gallery pd-gallery--duo" style="grid-template-columns:1.069fr 1fr">
+          <img src="images/pd-msf-site-plan.jpg" alt="Landscape site plan showing a circular building with a stepped amphitheater entrance set within a triangular garden of crossing diagonal paths, lawns, and trees, bounded by a roundabout and neighboring buildings">
+          <img src="images/pd-msf-interior-stage.jpg" alt="Interior rendering of the jazz stage seen from the balcony, with curved timber baffles folding down from a circular skylight above a band performing beneath stage lighting, and visitors watching from the railing and seating below">
+        </div>
+        <figcaption>Site Plan &middot; The Jazz Stage</figcaption>
+      </figure>
+
+      <p>The architectural language translates musical rhythm into spatial organization. Guitar strings inspire linear connections, while percussion informs changes in density, structure, and sequence. Spaces expand, contract, overlap, and separate, creating a varied rhythm of openness, intimacy, activity, and pause.</p>
+
+      <h2>Program: A 24-Hour Community Center</h2>
+      <p>The program combines a jazz performance stage, bar, music school, outdoor stage, open-air cinema, and community spaces within one integrated cultural environment.</p>
+
+      <p>Rather than assigning each activity to an isolated room, the project creates relationships between different programs and degrees of public access. Performance, learning, socializing, and everyday activities are therefore able to occur simultaneously throughout the site.</p>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-msf-ground-floor-design-process.jpg" alt="Full board showing the ground floor plan on the left, labeled ticket office, bar area, meeting room, toilet, stage, and sitting area; and on the right the -1, 1, 2, and 3 floor plans, the Building Design Process diagrams (Division, Extrusion, Offset, Viewing), and the Site Design Process diagrams (Step 1 through Step 4), all as they appeared together on the original presentation board">
+        <figcaption>Ground Floor Plan &middot; Floor Plans &middot; Building Design Process &middot; Site Design Process</figcaption>
+      </figure>
+
+      <p>The jazz club becomes only one part of a larger 24-hour community center, allowing the building to remain active beyond scheduled performances and to support different users throughout the day.</p>
+
+      <h2>Spatial Sequence: From City to Stage</h2>
+      <p>Spatially, the project is organized through a sequence of environments with different levels of privacy and openness.</p>
+
+      <p>Highly public spaces connect directly to the street and surrounding urban landscape, while more intimate spaces for music practice, education, and smaller gatherings are located deeper within the building. Transitional spaces between these conditions allow visitors to move gradually from the city into increasingly focused musical environments.</p>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-msf-section-circulation-program.jpg" alt="Full board showing the building section through the circular jazz club on the left, the Program and Circulation exploded axonometric with color-coded visitor, music, and staff paths on the right, and a row of six axonometric diagrams below highlighting the bar area, jazz stage, learning space, landscape, views, and interacting space, all as they appeared together on the original presentation board">
+        <figcaption>Building Section &middot; Program &amp; Circulation &middot; Bar Area &middot; Jazz Stage &middot; Learning Space &middot; Landscape &middot; Views &middot; Interacting Space</figcaption>
+      </figure>
+
+      <p>The outdoor stage and open-air cinema further extend cultural activity beyond the building itself, turning the surrounding landscape into part of the performance environment.</p>
+
+      <figure>
+        <div class="pd-gallery pd-gallery--duo" style="grid-template-columns:1.003fr 1fr">
+          <img src="images/pd-msf-exploded-axon-a.jpg" alt="Exploded axonometric drawing of the circular jazz club seen from the street side, showing the bar, stage with audience seating, and upper study rooms pulled apart to reveal the interior at every level">
+          <img src="images/pd-msf-exploded-axon-b.jpg" alt="Exploded axonometric drawing of the circular jazz club seen from the parking and street side, showing cars, cyclists, and pedestrians around the building with its stacked floors pulled apart to reveal the interior">
+        </div>
+        <figcaption>Exploded Axonometric</figcaption>
+      </figure>
+
+      <h2>Structure &amp; Model</h2>
+      <p>At the center of the project, music becomes a medium through which different groups can gather and interact. Performances, rehearsals, education, informal conversations, and everyday activities overlap, creating a constantly changing atmosphere rather than a single predetermined experience.</p>
+
+      <figure>
+        <div class="pd-gallery pd-gallery--duo" style="grid-template-columns:1.165fr 1fr">
+          <img src="images/pd-msf-model-photo-composite.jpg" alt="Composite sheet of physical model photographs with illustrated human figures for scale, showing the model from multiple angles against black and site-context backdrops">
+          <img src="images/pd-msf-structural-detail.jpg" alt="Exploded axonometric structural details of the roof, balcony, and rammed-earth wall assemblies, labeling hollow glass, insulation, dry-hang stone, keel, cavity, handrail, and aerated concrete layers">
+        </div>
+        <figcaption>Model Photographs &middot; Structural Detail</figcaption>
+      </figure>
+
+      <p>The project therefore understands the jazz club not simply as an entertainment venue, but as a shared cultural platform where architecture supports social interaction, creative exchange, and community identity.</p>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-msf-model-photo-a.jpg" alt="Photograph of a white sectional physical model of the jazz club against a black background, showing the cylindrical stage core, spiral stair, and stacked rooms beside a row of model trees and neighboring buildings">
+      </figure>
+
+      <figure class="pd-figure-wide">
+        <img src="images/pd-msf-model-photo-b.jpg" alt="Photograph of the same white sectional physical model from the opposite side, showing the stepped stone-clad massing, interior stair, and a row of model trees along the site's garden edge">
+      </figure>
+
+      <p>Ultimately, the proposal uses music as a framework for urban regeneration. By transforming an abandoned site into a network of performance, education, recreation, and public spaces, the project reconnects architecture with the everyday life of Birkenhead.</p>
+
+      <p>Rather than creating a singular cultural monument, it proposes a place that can remain open, adaptable, and socially active &mdash; a new urban living room where the rhythm of music becomes intertwined with the rhythm of community life.</p>
     </article>
   </div>
 
@@ -1695,461 +2039,6 @@
 
 <script>
 (function(){
-  var SNAP_THRESHOLD = 6;
-  var editMode = false;
-  var selectedEl = null;
-  var snapEnabled = true;
-
-  var toolbar = document.getElementById('edToolbar');
-  var btnToggle = document.getElementById('btnToggleEdit');
-  var btnExport = document.getElementById('btnExport');
-  var btnReset = document.getElementById('btnReset');
-  var btnUndo = document.getElementById('btnUndo');
-  var btnRedo = document.getElementById('btnRedo');
-  var chkSnap = document.getElementById('chkSnap');
-  var overlay = document.getElementById('selOverlay');
-  var handleMove = overlay.querySelector('.h-move');
-  var handleResize = overlay.querySelector('.h-resize');
-  var panel = document.getElementById('edPanel');
-  var panelBody = document.getElementById('edPanelBody');
-  var guideV = document.getElementById('guideV');
-  var guideH = document.getElementById('guideH');
-  var pageEl = document.getElementById('page');
-
-  var GVARS = ['--bg-a','--bg-b','--ink','--hair'];
-
-  // ---------------- history (undo/redo) ----------------
-  var historyStack = [];
-  var historyIndex = -1;
-  var MAX_HISTORY = 80;
-
-  function snapshotState(){
-    var vars = {};
-    GVARS.forEach(function(v){ vars[v] = getComputedStyle(document.documentElement).getPropertyValue(v).trim(); });
-    return { html: pageEl.innerHTML, vars: vars };
-  }
-
-  function pushHistory(){
-    historyStack = historyStack.slice(0, historyIndex + 1);
-    historyStack.push(snapshotState());
-    if(historyStack.length > MAX_HISTORY){ historyStack.shift(); }
-    historyIndex = historyStack.length - 1;
-    updateHistoryButtons();
-  }
-
-  function restoreSnapshot(snap){
-    pageEl.innerHTML = snap.html;
-    Object.keys(snap.vars).forEach(function(k){
-      document.documentElement.style.setProperty(k, snap.vars[k]);
-    });
-    syncGlobalInputs();
-    deselect();
-    bindAllEditables();
-  }
-
-  function undo(){
-    if(historyIndex > 0){
-      historyIndex--;
-      restoreSnapshot(historyStack[historyIndex]);
-      updateHistoryButtons();
-    }
-  }
-  function redo(){
-    if(historyIndex < historyStack.length - 1){
-      historyIndex++;
-      restoreSnapshot(historyStack[historyIndex]);
-      updateHistoryButtons();
-    }
-  }
-  function updateHistoryButtons(){
-    btnUndo.disabled = historyIndex <= 0;
-    btnRedo.disabled = historyIndex >= historyStack.length - 1;
-  }
-  btnUndo.addEventListener('click', undo);
-  btnRedo.addEventListener('click', redo);
-
-  function rgbToHexStr(str){
-    if(!str) return null;
-    str = str.trim();
-    if(str[0]==='#') return str;
-    var m = str.match(/\d+/g);
-    if(!m) return null;
-    function h(n){ return ('0'+parseInt(n).toString(16)).slice(-2); }
-    return '#'+h(m[0])+h(m[1])+h(m[2]);
-  }
-  function syncGlobalInputs(){
-    var a = rgbToHexStr(getComputedStyle(document.documentElement).getPropertyValue('--bg-a'));
-    var b = rgbToHexStr(getComputedStyle(document.documentElement).getPropertyValue('--bg-b'));
-    var i = rgbToHexStr(getComputedStyle(document.documentElement).getPropertyValue('--ink'));
-    var h = rgbToHexStr(getComputedStyle(document.documentElement).getPropertyValue('--hair'));
-    if(a) document.getElementById('gBgA').value = a;
-    if(b) document.getElementById('gBgB').value = b;
-    if(i) document.getElementById('gInk').value = i;
-    if(h) document.getElementById('gHair').value = h;
-  }
-
-  // ---------------- mode toggle ----------------
-  function toggleEditMode(){
-    editMode = !editMode;
-    document.body.classList.toggle('edit-mode', editMode);
-    panel.style.display = editMode ? 'block' : 'none';
-    btnToggle.textContent = editMode ? '退出编辑模式' : '进入编辑模式';
-    if(!editMode){ deselect(); }
-  }
-  btnToggle.addEventListener('click', toggleEditMode);
-
-  chkSnap.addEventListener('change', function(){ snapEnabled = chkSnap.checked; });
-
-  btnReset.addEventListener('click', function(){
-    if(!confirm('确定要重置所有修改吗？此操作不可撤销历史也会清空。')) return;
-    pageEl.innerHTML = historyStack[0].html;
-    Object.keys(historyStack[0].vars).forEach(function(k){
-      document.documentElement.style.setProperty(k, historyStack[0].vars[k]);
-    });
-    syncGlobalInputs();
-    deselect();
-    bindAllEditables();
-    historyStack = [historyStack[0]];
-    historyIndex = 0;
-    updateHistoryButtons();
-  });
-
-  btnExport.addEventListener('click', function(){
-    deselect();
-    var wasEdit = editMode;
-    if(wasEdit) toggleEditMode();
-    var clone = document.documentElement.cloneNode(true);
-    var toRemove = clone.querySelectorAll('#edToolbar,#selOverlay,#edPanel,#guideV,#guideH,.cursor-trail-img,script');
-    toRemove.forEach(function(n){ n.remove(); });
-    clone.querySelectorAll('.ed').forEach(function(n){
-      n.removeAttribute('contenteditable');
-      n.classList.remove('ed');
-    });
-    var html = '<!DOCTYPE html>\n' + clone.outerHTML;
-    var blob = new Blob([html], {type:'text/html'});
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'yifan-zu-portfolio-edited.html';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    if(wasEdit) toggleEditMode();
-  });
-
-  // ---------------- selection ----------------
-  function deselect(){
-    selectedEl = null;
-    overlay.style.display = 'none';
-    panelBody.innerHTML = '<div class="empty">在编辑模式下单击任意元素以调整它的位置、大小、颜色和字号。</div>';
-  }
-
-  function updateOverlay(){
-    if(!selectedEl) return;
-    var r = selectedEl.getBoundingClientRect();
-    overlay.style.left = (r.left + window.scrollX) + 'px';
-    overlay.style.top = (r.top + window.scrollY) + 'px';
-    overlay.style.width = r.width + 'px';
-    overlay.style.height = r.height + 'px';
-    overlay.style.display = 'block';
-  }
-
-  function freezeBox(el){
-    var cs = getComputedStyle(el);
-    if(cs.position === 'static'){
-      var parent = el.offsetParent || el.parentElement;
-      var pr = parent.getBoundingClientRect();
-      var er = el.getBoundingClientRect();
-      el.style.position = 'absolute';
-      el.style.left = (er.left - pr.left) + 'px';
-      el.style.top = (er.top - pr.top) + 'px';
-      el.style.width = er.width + 'px';
-      if(el.tagName !== 'IMG'){ el.style.height = er.height + 'px'; }
-      el.style.margin = '0';
-      if(getComputedStyle(parent).position === 'static'){ parent.style.position = 'relative'; }
-    }
-  }
-
-  function selectEl(el){
-    selectedEl = el;
-    updateOverlay();
-    renderPanel(el);
-  }
-
-  function renderPanel(el){
-    var type = el.getAttribute('data-type');
-    var cs = getComputedStyle(el);
-    var html = '';
-    if(type === 'text'){
-      html += fieldRange('字号 (px)', 'fontSize', parseFloat(cs.fontSize), 8, 96, 1);
-      html += fieldColor('文字颜色', rgbToHexStr(cs.color) || '#000000', 'text-color');
-      html += '<div class="field"><label>提示</label><div class="empty" style="margin:0;">双击文字可直接编辑内容</div></div>';
-    }
-    if(type === 'image' || type === 'image-bg'){
-      html += fieldRange('宽度 (px)', 'width', el.getBoundingClientRect().width, 40, 900, 1);
-      html += fieldRange('圆角 (px)', 'radius', parseFloat(cs.borderRadius)||0, 0, 100, 1);
-    }
-    html += fieldRange('透明度', 'opacity', parseFloat(cs.opacity), 0, 1, 0.01);
-    html += fieldColor('背景颜色', rgbToHexStr(cs.backgroundColor) || '#ffffff', 'bg-color');
-    html += '<hr><button class="del" id="btnHide">隐藏该元素</button>';
-    panelBody.innerHTML = html;
-    bindFieldEvents(panelBody, el);
-    var hideBtn = document.getElementById('btnHide');
-    if(hideBtn){
-      hideBtn.addEventListener('click', function(){
-        el.style.display = 'none';
-        deselect();
-        pushHistory();
-      });
-    }
-  }
-
-  function fieldRange(label, key, val, min, max, step){
-    val = isNaN(val) ? min : val;
-    return '<div class="field"><label>'+label+' <span class="valtag" data-val="'+key+'">'+ (Math.round(val*100)/100) +'</span></label>'+
-      '<input type="range" data-key="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'">'+
-      '</div>';
-  }
-  function fieldColor(label, val, key){
-    return '<div class="field"><label>'+label+'</label><input type="color" data-colorkey="'+key+'" value="'+val+'"></div>';
-  }
-
-  function bindFieldEvents(container, el){
-    container.querySelectorAll('input[type=range]').forEach(function(inp){
-      inp.addEventListener('input', function(){
-        var key = inp.getAttribute('data-key');
-        var v = parseFloat(inp.value);
-        var tag = container.querySelector('.valtag[data-val="'+key+'"]');
-        if(tag) tag.textContent = Math.round(v*100)/100;
-        applyField(el, key, v);
-      });
-      inp.addEventListener('change', function(){ pushHistory(); });
-    });
-    container.querySelectorAll('input[type=color]').forEach(function(inp){
-      inp.addEventListener('input', function(){
-        var key = inp.getAttribute('data-colorkey');
-        if(key === 'text-color') el.style.color = inp.value;
-        if(key === 'bg-color') el.style.backgroundColor = inp.value;
-      });
-      inp.addEventListener('change', function(){ pushHistory(); });
-    });
-  }
-
-  function applyField(el, key, v){
-    if(key === 'fontSize') el.style.fontSize = v+'px';
-    if(key === 'width') el.style.width = v+'px';
-    if(key === 'radius') el.style.borderRadius = v+'px';
-    if(key === 'opacity') el.style.opacity = v;
-    updateOverlay();
-  }
-
-  // ---------------- snapping guides ----------------
-  function collectCandidates(excludeEl){
-    var xs = [], ys = [];
-    document.querySelectorAll('#page .ed').forEach(function(el){
-      if(el === excludeEl) return;
-      var cs = getComputedStyle(el);
-      if(cs.display === 'none') return;
-      var r = el.getBoundingClientRect();
-      if(r.width === 0 && r.height === 0) return;
-      xs.push(r.left + window.scrollX);
-      xs.push(r.left + r.width/2 + window.scrollX);
-      xs.push(r.left + r.width + window.scrollX);
-      ys.push(r.top + window.scrollY);
-      ys.push(r.top + r.height/2 + window.scrollY);
-      ys.push(r.top + r.height + window.scrollY);
-    });
-    xs.push(window.scrollX + document.documentElement.clientWidth/2);
-    return {xs:xs, ys:ys};
-  }
-
-  function bestSnap(values, candidates){
-    var best = null;
-    values.forEach(function(v){
-      candidates.forEach(function(c){
-        var d = Math.abs(v.val - c);
-        if(d <= SNAP_THRESHOLD && (!best || d < best.dist)){
-          best = {name:v.name, target:c, dist:d};
-        }
-      });
-    });
-    return best;
-  }
-
-  function hideGuides(){
-    guideV.style.display = 'none';
-    guideH.style.display = 'none';
-  }
-
-  function showGuideV(x){
-    guideV.style.left = x + 'px';
-    guideV.style.top = window.scrollY + 'px';
-    guideV.style.height = document.documentElement.scrollHeight + 'px';
-    guideV.style.display = 'block';
-  }
-  function showGuideH(y){
-    guideH.style.top = y + 'px';
-    guideH.style.left = window.scrollX + 'px';
-    guideH.style.width = document.documentElement.scrollWidth + 'px';
-    guideH.style.display = 'block';
-  }
-
-  // ---------------- drag & resize ----------------
-  var dragging = null, resizing = null;
-  var moved = false;
-
-  handleMove.addEventListener('mousedown', function(e){
-    if(!selectedEl) return;
-    e.preventDefault();
-    freezeBox(selectedEl);
-    moved = false;
-    var startX = e.clientX, startY = e.clientY;
-    var startLeft = parseFloat(selectedEl.style.left) || 0;
-    var startTop = parseFloat(selectedEl.style.top) || 0;
-    dragging = {startX:startX, startY:startY, startLeft:startLeft, startTop:startTop};
-    document.addEventListener('mousemove', onDragMove);
-    document.addEventListener('mouseup', onDragEnd);
-  });
-
-  function onDragMove(e){
-    if(!dragging || !selectedEl) return;
-    moved = true;
-    var dx = e.clientX - dragging.startX;
-    var dy = e.clientY - dragging.startY;
-    var newLeft = dragging.startLeft + dx;
-    var newTop = dragging.startTop + dy;
-    selectedEl.style.left = newLeft + 'px';
-    selectedEl.style.top = newTop + 'px';
-
-    if(snapEnabled){
-      var cand = collectCandidates(selectedEl);
-      var r = selectedEl.getBoundingClientRect();
-      var elLeft = r.left + window.scrollX;
-      var elTop = r.top + window.scrollY;
-      var xVals = [
-        {name:'left', val: elLeft},
-        {name:'centerX', val: elLeft + r.width/2},
-        {name:'right', val: elLeft + r.width}
-      ];
-      var yVals = [
-        {name:'top', val: elTop},
-        {name:'centerY', val: elTop + r.height/2},
-        {name:'bottom', val: elTop + r.height}
-      ];
-      var snapX = bestSnap(xVals, cand.xs);
-      var snapY = bestSnap(yVals, cand.ys);
-      if(snapX){
-        var deltaX = snapX.target - (snapX.name==='left'? elLeft : snapX.name==='centerX'? elLeft+r.width/2 : elLeft+r.width);
-        newLeft += deltaX;
-        selectedEl.style.left = newLeft + 'px';
-        showGuideV(snapX.target);
-      } else {
-        guideV.style.display = 'none';
-      }
-      if(snapY){
-        var deltaY = snapY.target - (snapY.name==='top'? elTop : snapY.name==='centerY'? elTop+r.height/2 : elTop+r.height);
-        newTop += deltaY;
-        selectedEl.style.top = newTop + 'px';
-        showGuideH(snapY.target);
-      } else {
-        guideH.style.display = 'none';
-      }
-    }
-    updateOverlay();
-  }
-  function onDragEnd(){
-    dragging = null;
-    hideGuides();
-    document.removeEventListener('mousemove', onDragMove);
-    document.removeEventListener('mouseup', onDragEnd);
-    if(moved) pushHistory();
-  }
-
-  handleResize.addEventListener('mousedown', function(e){
-    if(!selectedEl) return;
-    e.preventDefault();
-    e.stopPropagation();
-    freezeBox(selectedEl);
-    moved = false;
-    var startX = e.clientX, startY = e.clientY;
-    var r = selectedEl.getBoundingClientRect();
-    resizing = {startX:startX, startY:startY, startW:r.width, startH:r.height, startLeft: r.left+window.scrollX, startTop: r.top+window.scrollY};
-    document.addEventListener('mousemove', onResizeMove);
-    document.addEventListener('mouseup', onResizeEnd);
-  });
-  function onResizeMove(e){
-    if(!resizing || !selectedEl) return;
-    moved = true;
-    var dx = e.clientX - resizing.startX;
-    var dy = e.clientY - resizing.startY;
-    var newW = Math.max(20, resizing.startW + dx);
-    var newH = Math.max(16, resizing.startH + dy);
-
-    if(snapEnabled){
-      var cand = collectCandidates(selectedEl);
-      var rightEdge = resizing.startLeft + newW;
-      var bottomEdge = resizing.startTop + newH;
-      var snapX = bestSnap([{name:'right', val:rightEdge}], cand.xs);
-      var snapY = bestSnap([{name:'bottom', val:bottomEdge}], cand.ys);
-      if(snapX){
-        newW = snapX.target - resizing.startLeft;
-        showGuideV(snapX.target);
-      } else { guideV.style.display = 'none'; }
-      if(snapY){
-        newH = snapY.target - resizing.startTop;
-        showGuideH(snapY.target);
-      } else { guideH.style.display = 'none'; }
-    }
-
-    selectedEl.style.width = Math.max(20,newW) + 'px';
-    if(selectedEl.tagName !== 'IMG'){
-      selectedEl.style.height = Math.max(16,newH) + 'px';
-    }
-    updateOverlay();
-    renderPanel(selectedEl);
-  }
-  function onResizeEnd(){
-    resizing = null;
-    hideGuides();
-    document.removeEventListener('mousemove', onResizeMove);
-    document.removeEventListener('mouseup', onResizeEnd);
-    if(moved) pushHistory();
-  }
-
-  window.addEventListener('scroll', function(){ if(selectedEl) updateOverlay(); });
-  window.addEventListener('resize', function(){ if(selectedEl) updateOverlay(); });
-
-  // ---------------- editable binding ----------------
-  function bindAllEditables(){
-    document.querySelectorAll('#page .ed').forEach(function(el){
-      el.onclick = function(e){
-        if(!editMode) return;
-        e.stopPropagation();
-        selectEl(el);
-      };
-      el.ondblclick = function(e){
-        if(!editMode) return;
-        e.stopPropagation();
-        if(el.getAttribute('data-type') === 'text'){
-          el.setAttribute('contenteditable', 'true');
-          el.focus();
-          document.execCommand('selectAll', false, null);
-        }
-      };
-      el.onblur = function(){
-        if(el.hasAttribute('contenteditable')){
-          el.removeAttribute('contenteditable');
-          pushHistory();
-        }
-      };
-    });
-  }
-  bindAllEditables();
-
-  document.addEventListener('click', function(e){
-    if(!editMode) return;
-    if(e.target.closest('#edPanel') || e.target.closest('#edToolbar') || e.target.closest('#selOverlay')) return;
-    if(!e.target.closest('.ed')) deselect();
-  });
 
   // ---------------- nav tab hover: letter wave + ripple ----------------
   function spawnNavRipple(el, evt){
@@ -2198,7 +2087,6 @@
 
   document.querySelectorAll('.nav a').forEach(function(navLink){
     navLink.addEventListener('mouseenter', function(e){
-      if(editMode) return;
       waveNavText(navLink);
       spawnNavRipple(navLink, e);
     });
@@ -2240,7 +2128,7 @@
   }
 
   window.addEventListener('wheel', function(e){
-    if(editMode || !pagerEnabled() || pagerLocked) return;
+    if(!pagerEnabled() || pagerLocked) return;
     if(Math.abs(e.deltaY) < Math.abs(e.deltaX)) return; // horizontal gestures belong to the coverflow
 
     var idx = pagerCurrentIndex();
@@ -2258,7 +2146,7 @@
     pagerGoTo(target);
   }, { passive:false });
 
-  document.querySelectorAll('.nav a[href^="#"]').forEach(function(navLink){
+  document.querySelectorAll('.nav a[href^="#"], .proj-coverflow-title[href^="#"]').forEach(function(navLink){
     var href = navLink.getAttribute('href');
     if(href.length <= 1) return; // bare "#" links (HOME/LANGUAGE/CONTACT placeholders) keep native scroll-to-top
     navLink.addEventListener('click', function(e){
@@ -2400,9 +2288,6 @@
   }
 
   document.addEventListener('mousemove', function(e){
-    if(editMode) return;
-    if(e.target.closest('#edPanel') || e.target.closest('#edToolbar') || e.target.closest('#selOverlay')) return;
-
     var now = Date.now();
     if(lastSpawnX !== null){
       var dx = e.clientX - lastSpawnX, dy = e.clientY - lastSpawnY;
@@ -2414,19 +2299,6 @@
     lastSpawnX = e.clientX;
     lastSpawnY = e.clientY;
     spawnTrailImage(e.clientX, e.clientY);
-  });
-
-  document.addEventListener('keydown', function(e){
-    var activeIsEditing = document.activeElement && document.activeElement.hasAttribute && document.activeElement.hasAttribute('contenteditable');
-    if(activeIsEditing) return;
-    var key = e.key.toLowerCase();
-    if((e.ctrlKey || e.metaKey) && key === 'z' && !e.shiftKey){
-      e.preventDefault();
-      undo();
-    } else if((e.ctrlKey || e.metaKey) && ((key === 'z' && e.shiftKey) || key === 'y')){
-      e.preventDefault();
-      redo();
-    }
   });
 
   // ---------------- project coverflow (book-style single-leaf page flip) ----------------
@@ -2692,7 +2564,7 @@
   // forward; dragging left turns the left leaf backward — same convention as the old
   // filmstrip's "drag right = next".
   projStage.addEventListener('pointerdown', function(e){
-    if(editMode || projFlipBusy) return;
+    if(projFlipBusy) return;
     if(e.target.closest('.proj-nav-btn')) return;
     projDragging = true;
     projPointerId = e.pointerId;
@@ -2780,7 +2652,6 @@
 
   // ---- wheel: one gesture = one page turn, without hijacking normal page scroll ----
   projStage.addEventListener('wheel', function(e){
-    if(editMode) return;
     if(Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical gesture: let the page scroll normally
     e.preventDefault();
     if(projWheelLocked) return;
@@ -2794,7 +2665,7 @@
   projStage.addEventListener('pointerenter', function(){ projHover = true; });
   projStage.addEventListener('pointerleave', function(){ projHover = false; });
   document.addEventListener('keydown', function(e){
-    if(!projHover || editMode) return;
+    if(!projHover) return;
     var activeIsEditing = document.activeElement && document.activeElement.hasAttribute && document.activeElement.hasAttribute('contenteditable');
     if(activeIsEditing) return;
     if(e.key === 'ArrowLeft'){ e.preventDefault(); projNavBy(-1); }
@@ -2837,12 +2708,14 @@
   }
   document.querySelectorAll('.wg-card[data-project]').forEach(function(btn){
     btn.addEventListener('click', function(){
-      if(editMode) return;
       pdOpen(btn.getAttribute('data-project'));
     });
   });
   document.querySelectorAll('.project-detail [data-pd-close]').forEach(function(btn){
     btn.addEventListener('click', pdCloseAll);
+  });
+  document.querySelectorAll('.project-detail .pd-topbar.nav a').forEach(function(navLink){
+    navLink.addEventListener('click', pdCloseAll);
   });
 
   // ---- project detail image lightbox (click any figure image inside a case study to zoom) ----
@@ -2861,7 +2734,6 @@
   }
   document.querySelectorAll('.pd-article img').forEach(function(img){
     img.addEventListener('click', function(){
-      if(editMode) return;
       pdOpenLightbox(img);
     });
   });
@@ -2890,19 +2762,6 @@
   projUIIndex = 0; // matches the static meta markup already in the HTML, so init doesn't trigger a fade
   projApplyResponsive();
 
-  // ---------------- global controls ----------------
-  function setVar(name, val){ document.documentElement.style.setProperty(name, val); }
-  document.getElementById('gBgA').addEventListener('input', function(e){ setVar('--bg-a', e.target.value); });
-  document.getElementById('gBgA').addEventListener('change', function(){ pushHistory(); });
-  document.getElementById('gBgB').addEventListener('input', function(e){ setVar('--bg-b', e.target.value); });
-  document.getElementById('gBgB').addEventListener('change', function(){ pushHistory(); });
-  document.getElementById('gInk').addEventListener('input', function(e){ setVar('--ink', e.target.value); });
-  document.getElementById('gInk').addEventListener('change', function(){ pushHistory(); });
-  document.getElementById('gHair').addEventListener('input', function(e){ setVar('--hair', e.target.value); });
-  document.getElementById('gHair').addEventListener('change', function(){ pushHistory(); });
-
-  // ---------------- init ----------------
-  pushHistory();
 })();
 </script>
 
