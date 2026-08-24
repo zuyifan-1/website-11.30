@@ -658,66 +658,19 @@
     z-index:1;
     height:420px;
     background:#dbdbd6;
+    overflow:hidden;
   }
 
-  .wg-image--eastern-vitality{
-    background:#fff url('images/pd-ev-cover-wide.png') center/cover no-repeat;
+  .wg-image img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center;
+    display:block;
   }
 
-  .wg-image--n8n-pipeline{
-    background:#fff url('images/pd-n8n-cover.jpg') center/cover no-repeat;
-  }
-
-  .wg-image--instant-shelter{
-    background:#fff url('images/pd-is-render-01.jpg') center 22%/cover no-repeat;
-  }
-
-  .wg-image--decoding-care{
-    background:#fff url('images/pd-dc-aerial-axonometric.jpg') center/cover no-repeat;
-  }
-
-  .wg-image--field-of-play{
-    background:#fff url('images/pd-fop-aerial-axonometric.jpg') center/cover no-repeat;
-  }
-
-  .wg-image--everyday-common{
-    background:#fff url('images/pd-ec-atrium-interior.jpg') center/cover no-repeat;
-  }
-
-  .wg-image--music-string-form{
-    background:#fff url('images/pd-msf-street-elevation.jpg') center/cover no-repeat;
-  }
-
-  .wg-image--flowing-winery{
-    background:#fff url('images/pd-fw-cover-atrium.jpg') center/cover no-repeat;
-  }
-
-  .wg-image--liftable-geotechnical-center{
-    background:#fff url('images/pd-lgc-cover-collage.jpg') center/cover no-repeat;
-  }
-
-  .wg-image--reality-rift{
-    background:#fff url('images/pd-rr-cover-collage.jpg') center/cover no-repeat;
-  }
-
-  .wg-image--ai-visualization{
-    background:#fff url('images/pd-aav-facade-render-01.jpg') center/cover no-repeat;
-  }
-
-  .wg-image--ai-site-plan-visualization{
-    background:#fff url('images/pd-aspv-site-plan-aerial.jpg') center/cover no-repeat;
-  }
-
-  .wg-image--ai-video-production{
-    background:#fff url('images/pd-avp-keyframe-02.jpg') center/cover no-repeat;
-  }
-
-  .wg-image--museum-forgotten-dreams{
-    background:#fff url('images/pd-mfd-scene-setting.jpg') center/cover no-repeat;
-  }
-
-  .wg-image--nyc-architectural-heroes{
-    background:#fff url('images/pd-nyc-team-assembly.jpg') center/cover no-repeat;
+  .wg-image--instant-shelter img{
+    object-position:center 22%;
   }
 
   /* ARCHITECTURE category (2026-08-22): all cards use the taller portrait
@@ -1265,14 +1218,14 @@
 <div class="wg-cat-label" data-i18n="wg-cat-product">PRODUCT</div>
 <div class="wg-cat-row">
 <button aria-haspopup="dialog" class="wg-card" data-project="eastern-vitality" type="button">
-<div class="wg-image wg-image--eastern-vitality"></div>
+<div class="wg-image wg-image--eastern-vitality"><img alt="Eastern Vitality" loading="lazy" src="images/pd-ev-cover-wide.png"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">EASTERN VITALITY</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-eastern-vitality">Real-time motion tracking for traditional Baduanjin practice</div>
 </div>
 </button>
 <button aria-haspopup="dialog" class="wg-card" data-project="n8n-pipeline" type="button">
-<div class="wg-image wg-image--n8n-pipeline"></div>
+<div class="wg-image wg-image--n8n-pipeline"><img alt="AI Daily News Automation" loading="lazy" src="images/pd-n8n-cover.jpg"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">AI DAILY NEWS AUTOMATION</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-n8n-pipeline">An n8n pipeline that turns 140+ daily RSS stories into 3 published editorial visuals</div>
@@ -1284,35 +1237,35 @@
 <div class="wg-cat-label" data-i18n="wg-cat-aigc">AIGC</div>
 <div class="wg-cat-row">
 <button aria-haspopup="dialog" class="wg-card" data-project="ai-visualization" type="button">
-<div class="wg-image wg-image--ai-visualization"></div>
+<div class="wg-image wg-image--ai-visualization"><img alt="AI-Assisted Architectural Visualization" loading="lazy" src="images/pd-aav-facade-render-01.jpg"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">AI-ASSISTED ARCHITECTURAL VISUALIZATION</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-ai-visualization">Rapid iteration, facade testing, and drawing refinement with XFigura</div>
 </div>
 </button>
 <button aria-haspopup="dialog" class="wg-card" data-project="ai-site-plan-visualization" type="button">
-<div class="wg-image wg-image--ai-site-plan-visualization"></div>
+<div class="wg-image wg-image--ai-site-plan-visualization"><img alt="AI-Assisted Site Plan Visualization" loading="lazy" src="images/pd-aspv-site-plan-aerial.jpg"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">AI-ASSISTED SITE PLAN VISUALIZATION</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-ai-site-plan-visualization">Rapid site testing, visual iteration, and detail refinement with XFigura</div>
 </div>
 </button>
 <button aria-haspopup="dialog" class="wg-card" data-project="ai-video-production" type="button">
-<div class="wg-image wg-image--ai-video-production"></div>
+<div class="wg-image wg-image--ai-video-production"><img alt="AI Video Production" loading="lazy" src="images/pd-avp-keyframe-02.jpg"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">AI VIDEO PRODUCTION</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-ai-video-production">Character sheets, keyframes, and a node-based workflow driving consistent generative video</div>
 </div>
 </button>
 <button aria-haspopup="dialog" class="wg-card" data-project="museum-forgotten-dreams" type="button">
-<div class="wg-image wg-image--museum-forgotten-dreams"></div>
+<div class="wg-image wg-image--museum-forgotten-dreams"><img alt="The Museum of Forgotten Dreams" loading="lazy" src="images/pd-mfd-scene-setting.jpg"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">THE MUSEUM OF FORGOTTEN DREAMS</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-museum-forgotten-dreams">Scene, character, and structured motion control driving a consistent AI video pipeline</div>
 </div>
 </button>
 <button aria-haspopup="dialog" class="wg-card" data-project="nyc-architectural-heroes" type="button">
-<div class="wg-image wg-image--nyc-architectural-heroes"></div>
+<div class="wg-image wg-image--nyc-architectural-heroes"><img alt="NYC Architectural Heroes" loading="lazy" src="images/pd-nyc-team-assembly.jpg"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">NYC ARCHITECTURAL HEROES</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-nyc-architectural-heroes">New York's landmarks reimagined as characters in an AI-generated narrative film pipeline</div>
@@ -1324,56 +1277,56 @@
 <div class="wg-cat-label" data-i18n="wg-cat-architecture">ARCHITECTURE</div>
 <div class="wg-cat-row">
 <button aria-haspopup="dialog" class="wg-card" data-project="decoding-care" type="button">
-<div class="wg-image wg-image--decoding-care wg-image--tall"></div>
+<div class="wg-image wg-image--decoding-care wg-image--tall"><img alt="Decoding Care" loading="lazy" src="images/pd-dc-aerial-axonometric.jpg"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">DECODING CARE</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-decoding-care">A transparent medical system that undermines the gate between doctors and patients</div>
 </div>
 </button>
 <button aria-haspopup="dialog" class="wg-card" data-project="instant-shelter" type="button">
-<div class="wg-image wg-image--instant-shelter wg-image--tall"></div>
+<div class="wg-image wg-image--instant-shelter wg-image--tall"><img alt="Instant Shelter" loading="lazy" src="images/pd-is-render-01.jpg"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">INSTANT SHELTER</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-instant-shelter">A mobile, modular balloon infrastructure for emergency response above Manhattan</div>
 </div>
 </button>
 <button aria-haspopup="dialog" class="wg-card" data-project="field-of-play" type="button">
-<div class="wg-image wg-image--field-of-play wg-image--tall"></div>
+<div class="wg-image wg-image--field-of-play wg-image--tall"><img alt="Field of Play" loading="lazy" src="images/pd-fop-aerial-axonometric.jpg"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">FIELD OF PLAY</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-field-of-play">A seasonal architecture of algae production and exhibition on Lake Ronkonkoma</div>
 </div>
 </button>
 <button aria-haspopup="dialog" class="wg-card" data-project="everyday-common" type="button">
-<div class="wg-image wg-image--everyday-common wg-image--tall"></div>
+<div class="wg-image wg-image--everyday-common wg-image--tall"><img alt="Everyday Common" loading="lazy" src="images/pd-ec-atrium-interior.jpg"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">EVERYDAY COMMON</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-everyday-common">Living, belonging, and collective space in Loisaida</div>
 </div>
 </button>
 <button aria-haspopup="dialog" class="wg-card" data-project="music-string-form" type="button">
-<div class="wg-image wg-image--music-string-form wg-image--tall"></div>
+<div class="wg-image wg-image--music-string-form wg-image--tall"><img alt="Music, String and Form" loading="lazy" src="images/pd-msf-street-elevation.jpg"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">MUSIC, STRING AND FORM</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-music-string-form">A jazz club and 24-hour community center in Birkenhead, drawn from the strings of a guitar and the beat of a drum</div>
 </div>
 </button>
 <button aria-haspopup="dialog" class="wg-card" data-project="flowing-winery" type="button">
-<div class="wg-image wg-image--flowing-winery wg-image--tall"></div>
+<div class="wg-image wg-image--flowing-winery wg-image--tall"><img alt="Flowing Winery" loading="lazy" src="images/pd-fw-cover-atrium.jpg"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">FLOWING WINERY</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-flowing-winery">Production, landscape, and visitor experience woven into one continuous flow in North Wales</div>
 </div>
 </button>
 <button aria-haspopup="dialog" class="wg-card" data-project="liftable-geotechnical-center" type="button">
-<div class="wg-image wg-image--liftable-geotechnical-center wg-image--tall"></div>
+<div class="wg-image wg-image--liftable-geotechnical-center wg-image--tall"><img alt="Liftable Geotechnical Center" loading="lazy" src="images/pd-lgc-cover-collage.jpg"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">LIFTABLE GEOTECHNICAL CENTER</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-liftable-geotechnical-center">Flood adaptation, temporary structures, and geological research on the riverbank in Canberra</div>
 </div>
 </button>
 <button aria-haspopup="dialog" class="wg-card" data-project="reality-rift" type="button">
-<div class="wg-image wg-image--reality-rift wg-image--tall"></div>
+<div class="wg-image wg-image--reality-rift wg-image--tall"><img alt="RealityRift" loading="lazy" src="images/pd-rr-cover-collage.jpg"/></div>
 <div class="wg-caption">
 <div class="wg-caption-title">REALITYRIFT</div>
 <div class="wg-caption-sub" data-i18n="wg-sub-reality-rift">An architectural voyage into observation, privacy, and participation, drawn from The Truman Show</div>
