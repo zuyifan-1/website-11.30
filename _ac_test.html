@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#fff;}
+iframe{border:0;display:block;}
+#log{position:fixed;left:0;bottom:0;right:0;font:12px monospace;background:rgba(255,255,220,.95);white-space:pre-wrap;max-height:40%;overflow:auto;}
+</style></head><body>
+<iframe id="f"></iframe>
+<div id="log"></div>
+<script>
+// TEMP verification harness for the About 3D character; delete after testing.
+var q = new URLSearchParams(location.search);
+var f = document.getElementById('f');
+var W = +q.get('w') || 1440, H = +q.get('h') || 900;
+f.width = W; f.height = H;
+var logs = [];
+function log(s){ logs.push(s); document.getElementById('log').textContent = logs.join('\n'); }
+f.src = 'index.html';
+f.onload = function(){
+  var w = f.contentWindow, d = f.contentDocument;
+  w.addEventListener('error', function(e){ log('ERR ' + e.message); });
+  var ce = w.console.error; w.console.error = function(){ log('console.error ' + [].join.call(arguments, ' ')); ce.apply(w.console, arguments); };
+  var cw = w.console.warn; w.console.warn = function(){ log('console.warn ' + [].join.call(arguments, ' ')); cw.apply(w.console, arguments); };
+  var el = d.getElementById('aboutCharacter');
+  w.scrollTo(0, d.getElementById('about').offsetTop - (W < 761 ? 90 : 110));
+  var act = q.get('act') || '';
+  var raf = 0; (function tick(){ raf++; if(raf < 1000) w.requestAnimationFrame(tick); })();
+  new w.IntersectionObserver(function(es){ log('io ' + es[0].isIntersecting); }).observe(el);
+  setTimeout(function(){ log('raf=' + raf); var c = el.querySelector('canvas'); log('canvas ' + c.width + 'x' + c.height); }, 1500);
+  setTimeout(function(){
+    var AC = w.AC;
+    if(act === 'wave' && AC.stage) AC.stage.greet();
+    if(act.indexOf('drag') === 0){
+      var c = el.querySelector('canvas'), rr = c.getBoundingClientRect(), x0 = rr.left + rr.width / 2, y0 = rr.top + rr.height / 2;
+      var px = +act.slice(4), n = 20, i = 0;
+      c.dispatchEvent(new w.PointerEvent('pointerdown', {pointerId: 1, pointerType: 'mouse', button: 0, clientX: x0, clientY: y0, bubbles: true}));
+      var iv = setInterval(function(){
+        i++;
+        w.dispatchEvent(new w.PointerEvent('pointermove', {pointerId: 1, pointerType: 'touch', clientX: x0 + px * i / n, clientY: y0}));
+        if(i >= n){ clearInterval(iv); w.dispatchEvent(new w.PointerEvent('pointerup', {pointerId: 1, pointerType: 'touch', clientX: x0 + px, clientY: y0})); }
+      }, 15);
+    }
+    if(act === 'look'){
+      var r = el.getBoundingClientRect();
+      w.dispatchEvent(new w.PointerEvent('pointermove', {pointerType: 'mouse', clientX: r.right + 600, clientY: r.top - 200}));
+    }
+    var r2 = el.getBoundingClientRect(), b = d.querySelector('.ac-greet').getBoundingClientRect();
+    log('class=' + el.className + ' stage=' + !!(AC && AC.stage) + ' canvas=' + !!el.querySelector('canvas') +
+        ' box=' + [r2.left, r2.top, r2.width, r2.height].map(Math.round) + ' btn=' + [b.left, b.top, b.width, b.height].map(Math.round));
+  }, 600);
+};
+</script></body></html>

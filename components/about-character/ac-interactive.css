@@ -1,0 +1,25 @@
+/* About-section character: the greeting video autoplayed from sprite sheets, centred between the
+   intro copy. Behaviour lives in ac-interactive.js; images in images/about-sprite/. */
+
+.ac-stage{
+  position:relative;
+  /* the landscape crop includes room for the waving hand, so it is wider than the figure itself */
+  width:clamp(400px,38vw,560px);
+  aspect-ratio:702/627;
+}
+.ac-sprite{
+  position:absolute;inset:0;
+  /* poster = first video frame, shown until the sheets finish decoding */
+  background:url("../../images/about-sprite/poster.webp") 0 0/100% 100% no-repeat;
+  animation:ac-sprite-bob 6.8s ease-in-out infinite;
+  user-select:none;-webkit-user-select:none;
+}
+.ac-stage.ac-paused .ac-sprite{animation-play-state:paused;}
+@keyframes ac-sprite-bob{
+  0%,100%{transform:translate3d(0,0,0);}
+  50%{transform:translate3d(0,-6px,0);}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .ac-sprite{animation:none;}
+}
